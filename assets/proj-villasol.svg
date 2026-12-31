@@ -1,39 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="584" height="186" viewBox="0 0 584 186" role="img" aria-label="villa-sol-3d">
   <defs>
+    <clipPath id="pc5"><rect width="584" height="186" rx="18"/></clipPath>
+    <linearGradient id="bootShim_pj5" x1="0%" y1="0%" x2="100%" y2="28%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.06"/><stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.08"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <radialGradient id="gmPool_pj5" cx="64%" cy="72%" r="75%"><stop offset="0%" stop-color="#38BDF8" stop-opacity="0.30"/><stop offset="60%" stop-color="#38BDF8" stop-opacity="0.11"/><stop offset="100%" stop-color="#27272A" stop-opacity="0.45"/></radialGradient><linearGradient id="gmRim_pj5" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/><stop offset="45%" stop-color="#38BDF8" stop-opacity="0.20"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/></linearGradient>
     <style>
       .title { font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 16.5px; font-weight: 600; letter-spacing: -0.015em; fill: #FAFAFA; }
       .sub { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace; font-size: 11px; fill: #71717A; }
       .desc { font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 13px; fill: #A1A1AA; }
       .tag { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace; font-size: 10.5px; fill: #A1A1AA; }
       .pill { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; fill: #38BDF8; }
-      @keyframes cardIn { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0px); } }
-      .cin { animation: cardIn 0.58s cubic-bezier(0.22, 0.8, 0.2, 1) 0.35s both; }
+      @keyframes stageUp { 0% { opacity: 0; transform: translateY(14px) scale(0.994); } 100% { opacity: 1; transform: translateY(0px) scale(1); } }
+      @keyframes bootSweep { 0% { transform: translateX(-100%); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(150%); opacity: 0; } }
+      .cin { transform-box: fill-box; transform-origin: center; animation: stageUp 320ms cubic-bezier(0.22, 1, 0.36, 1) 0.275s both; }
+      .b-shim { animation: bootSweep 720ms cubic-bezier(0.23, 1, 0.32, 1) 0.275s both; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
     </style>
   </defs>
 
-  <g class="cin">
-    <rect width="584" height="186" rx="18" fill="#111114"/>
-    <rect x="0.5" y="0.5" width="583" height="185" rx="17.5" fill="none" stroke="#242429" stroke-width="1"/>
-
-    <!-- Concentric Tinted Icon Tile (rx=10) -->
-    <rect x="24" y="22" width="36" height="36" rx="10" fill="#38BDF8" fill-opacity="0.12" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1"/>
-    <polygon points="42,32 50,36.5 50,44.5 42,49 34,44.5 34,36.5" fill="none" stroke="#38BDF8" stroke-width="1.7" stroke-linejoin="round"/><path d="M 34 36.5 L 42 41 L 50 36.5 M 42 41 L 42 49" fill="none" stroke="#38BDF8" stroke-width="1.5"/>
-
+  <g class="cin" clip-path="url(#pc5)">
+    <rect width="584" height="186" fill="#111114"/>
+    <rect width="340" height="186" fill="url(#bootShim_pj5)" class="b-shim"/>
+    <circle cx="42.0" cy="40.0" r="19.0" fill="url(#gmPool_pj5)" stroke="url(#gmRim_pj5)" stroke-width="1.1"/><polygon points="42,32 50,36.5 50,44.5 42,49 34,44.5 34,36.5" fill="none" stroke="#38BDF8" stroke-width="1.7" stroke-linejoin="round"/><path d="M 34 36.5 L 42 41 L 50 36.5 M 42 41 L 42 49" fill="none" stroke="#38BDF8" stroke-width="1.5"/>
     <text x="74" y="38" class="title">villa-sol-3d</text>
     <text x="74" y="55" class="sub">MohammedJabir18/villa-sol-3d</text>
 
-    <!-- Restrained Semantic Pill -->
     <rect x="466" y="24" width="94" height="24" rx="12" fill="#38BDF8" fill-opacity="0.12"/>
-    <text x="513" y="39.5" text-anchor="middle" class="pill">LIVE 3D DEMO</text>
+    <text x="513" y="39.5" text-anchor="middle" class="pill">3D R&amp;D LAB</text>
 
-    <!-- Clean 2-Line Description -->
     <text x="24" y="92" class="desc">Interactive WebGL2 + Blender MCP R&amp;D lab experiment optimizing</text>
     <text x="24" y="112" class="desc">an architectural 3D villa scene (11 -&gt; 60 FPS) on Cloudflare Pages.</text>
 
     <rect x="24" y="138" width="94" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="71.0" y="153.5" text-anchor="middle" class="tag">blender-mcp</text><rect x="125.9" y="138" width="59" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="155.6" y="153.5" text-anchor="middle" class="tag">webgl2</text><rect x="193.3" y="138" width="66" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="226.5" y="153.5" text-anchor="middle" class="tag">r&amp;d-lab</text><rect x="267.6" y="138" width="59" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="297.3" y="153.5" text-anchor="middle" class="tag">60-fps</text>
 
-    <!-- Aman-Singh Style Circular Action Affordance -->
     <circle cx="546" cy="150" r="14" fill="#18181B" stroke="#242429" stroke-width="1"/>
     <text x="546" y="154.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="13" fill="#FAFAFA">↗</text>
   </g>
+  <rect x="0.5" y="0.5" width="583" height="185" rx="17.5" fill="none" stroke="#242429" stroke-width="1"/>
 </svg>

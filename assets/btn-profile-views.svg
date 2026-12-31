@@ -1,33 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="584" height="90" viewBox="0 0 584 90" role="img" aria-label="Profile Telemetry — MohammedJabir18">
   <defs>
+    <radialGradient id="gmPool_fv" cx="64%" cy="72%" r="75%"><stop offset="0%" stop-color="#38BDF8" stop-opacity="0.30"/><stop offset="60%" stop-color="#38BDF8" stop-opacity="0.11"/><stop offset="100%" stop-color="#27272A" stop-opacity="0.45"/></radialGradient><linearGradient id="gmRim_fv" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/><stop offset="45%" stop-color="#38BDF8" stop-opacity="0.20"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/></linearGradient>
     <style>
       .t { font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; fill: #FAFAFA; }
       .s { font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 12.5px; font-variant-numeric: tabular-nums; fill: #71717A; }
       .pill { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; fill: #FB7185; }
-      @keyframes enterUp { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0px); } }
-      @keyframes softDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.38; } }
-      .boot { animation: enterUp 0.58s cubic-bezier(0.22, 0.8, 0.2, 1) 0.08s both; }
-      .dot { animation: softDot 3.0s ease-in-out infinite; }
+      @keyframes stageUp { 0% { opacity: 0; transform: translateY(10px) scale(0.994); } 100% { opacity: 1; transform: translateY(0px) scale(1); } }
+      @keyframes sparkUp { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+      @keyframes beaconRing { 0% { transform: scale(1); opacity: 0.58; } 75%, 100% { transform: scale(2.15); opacity: 0; } }
+      .boot { transform-box: fill-box; transform-origin: center; animation: stageUp 300ms cubic-bezier(0.22, 1, 0.36, 1) 0.06s both; }
+      .spark-rise { animation: sparkUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .beacon { transform-box: fill-box; transform-origin: center; animation: beaconRing 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
     </style>
   </defs>
   <g class="boot">
     <rect width="584" height="90" rx="18" fill="#111114"/>
     <rect x="0.5" y="0.5" width="583" height="89" rx="17.5" fill="none" stroke="#242429" stroke-width="1"/>
-
-    <!-- Concentric Tinted Telemetry Eye Icon (rx=11) -->
-    <rect x="20" y="21" width="48" height="48" rx="12" fill="#38BDF8" fill-opacity="0.12" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1"/>
-    <path d="M 31 45 Q 44 33 57 45 Q 44 57 31 45 Z" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linejoin="round"/>
-    <circle cx="44" cy="45" r="4" fill="#38BDF8"/>
-
-    <text x="84" y="41" class="t">Profile Views &amp; Telemetry</text>
-    <text x="84" y="61" class="s">795 contributions · 13 repos · 34d streak</text>
-
-    <!-- Calm Minimal Sparkline -->
-    <polyline points="354,50 368,48 378,36 388,52 398,32 410,46 422,42" fill="none" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-
-    <!-- Clean Matte Status Pill -->
+    <circle cx="44.0" cy="45.0" r="22.0" fill="url(#gmPool_fv)" stroke="url(#gmRim_fv)" stroke-width="1.1"/><path d="M 32 45 Q 44 34 56 45 Q 44 56 32 45 Z" fill="none" stroke="#7DD3FC" stroke-width="1.8" stroke-linejoin="round"/><circle cx="44" cy="45" r="3.6" fill="#7DD3FC"/>
+    <text x="82" y="41" class="t">Profile Views &amp; Telemetry</text>
+    <text x="82" y="61" class="s">795 contributions · 13 repos · 34d streak</text>
+    <g class="spark-rise" style="transform-origin:371.0px 59.0px;animation-delay:0.200s"><rect x="368.0" y="51.2" width="5.5" height="7.8" rx="2.75" fill="#2B2B33"/></g><g class="spark-rise" style="transform-origin:380.0px 59.0px;animation-delay:0.245s"><rect x="377.0" y="42.1" width="5.5" height="16.9" rx="2.75" fill="#2B2B33"/></g><g class="spark-rise" style="transform-origin:389.0px 59.0px;animation-delay:0.290s"><rect x="386.0" y="46.0" width="5.5" height="13.0" rx="2.75" fill="#2B2B33"/></g><g class="spark-rise" style="transform-origin:398.0px 59.0px;animation-delay:0.335s"><rect x="395.0" y="31.0" width="5.5" height="28.0" rx="2.75" fill="#38BDF8"/></g><g class="spark-rise" style="transform-origin:407.0px 59.0px;animation-delay:0.380s"><rect x="404.0" y="36.9" width="5.5" height="22.1" rx="2.75" fill="#2B2B33"/></g>
     <rect x="440" y="28" width="124" height="34" rx="17" fill="#18181B" stroke="#242429" stroke-width="1"/>
-    <circle cx="458" cy="45" r="3.8" fill="#F43F5E" class="dot"/>
+    <circle cx="458" cy="45" r="3.8" fill="none" stroke="#F43F5E" stroke-width="1.3" class="beacon"/>
+    <circle cx="458" cy="45" r="3.4" fill="#F43F5E"/>
     <text x="510" y="49" text-anchor="middle" class="pill">LIVE · 300+</text>
   </g>
 </svg>

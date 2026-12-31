@@ -62,31 +62,31 @@
 
 <br />
 
-<!-- 08. Clickable 2x3 Featured Projects Grid -->
+<!-- 08. Clickable 2x3 Flagship Projects Grid -->
 ### Projects · `Click any card to open`
 
 <table>
   <tr>
     <td width="50%" align="center" style="border:none;padding:4px;">
-      <a href="https://www.bitbondit.com">
-        <img src="assets/proj-bitbond.svg" alt="BitBond IT LLC — Live Abu Dhabi Client" width="100%" />
+      <a href="https://github.com/MohammedJabir18/engineering-case-studies">
+        <img src="assets/proj-casestudies.svg" alt="Flagship Architecture Showcase — CUBIX ERP, Greenara PWA, NexApply & Lintel" width="100%" />
       </a>
     </td>
     <td width="50%" align="center" style="border:none;padding:4px;">
-      <a href="https://github.com/MohammedJabir18/tabby-mcp-server">
-        <img src="assets/proj-tabby.svg" alt="tabby-mcp-server — Open-Source UAE BNPL MCP" width="100%" />
+      <a href="https://github.com/MohammedJabir18/InvoiceFlow">
+        <img src="assets/proj-invoiceflow.svg" alt="InvoiceFlow — Multi-Tenant Invoicing & UAE Tabby BNPL" width="100%" />
       </a>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" style="border:none;padding:4px;">
-      <a href="https://github.com/MohammedJabir18/engineering-case-studies">
-        <img src="assets/proj-casestudies.svg" alt="engineering-case-studies — 6 AI-Assisted Systems" width="100%" />
+      <a href="https://github.com/MohammedJabir18/BillZen">
+        <img src="assets/proj-billzen.svg" alt="BillZen — Offline GCC Cashbook" width="100%" />
       </a>
     </td>
     <td width="50%" align="center" style="border:none;padding:4px;">
-      <a href="https://github.com/MohammedJabir18/BillZen">
-        <img src="assets/proj-billzen.svg" alt="BillZen — Offline GCC Cashbook" width="100%" />
+      <a href="https://github.com/MohammedJabir18/tabby-mcp-server">
+        <img src="assets/proj-tabby.svg" alt="tabby-mcp-server — Open-Source UAE BNPL MCP" width="100%" />
       </a>
     </td>
   </tr>
