@@ -1,17 +1,17 @@
 <div align="center">
 
-<!-- Bespoke MeiGen-Inspired Editorial Hero Banner -->
+<!-- 01. Bespoke MeiGen-Inspired Editorial Hero Banner -->
 <img src="assets/hero-banner.png" alt="Mohammed Jabir — AI-Native Builder & Workflow Automation Specialist" width="100%" />
 
 <!-- Dynamic Typing Subtitle (Readme Typing SVG) -->
 <a href="https://mohammedjabir.me">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=15&duration=3000&pause=1200&color=38BDF8&center=true&vCenter=true&width=760&height=34&lines=Self-Hosted+n8n+%C2%B7+AI+Agents+%C2%B7+MCP+Servers+%C2%B7+Coolify+%26+Cloudflare;Live+UAE+Client+Delivery%3A+BitBond+IT+(Abu+Dhabi)+%C2%B7+bitbondit.com;Python+%26+HTML%2FCSS+Foundations+%2B+Spec-Driven+AI+Prototyping;Open+to+Immediate+UAE+Relocation+%2F+Remote+%C2%B7+On-Ground+Dubai+Mar+2027" alt="Mohammed Jabir Highlights" />
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=14&duration=3000&pause=1200&color=FB7185&center=true&vCenter=true&width=760&height=32&lines=Self-Hosted+n8n+%C2%B7+AI+Agents+%C2%B7+MCP+Servers+%C2%B7+Coolify+%26+Cloudflare;Live+UAE+Client+Delivery%3A+BitBond+IT+(Abu+Dhabi)+%C2%B7+bitbondit.com;Python+%26+HTML%2FCSS+Foundations+%2B+Spec-Driven+AI+Prototyping;Open+to+Immediate+UAE+Relocation+%2F+Remote+%C2%B7+On-Ground+Dubai+Mar+2027" alt="Mohammed Jabir Highlights" />
 </a>
 
 <br />
 
-<!-- Primary Action Links (Shields.io — Clean Noir Precision Palette) -->
-[![Portfolio](https://img.shields.io/badge/Portfolio-mohammedjabir.me-0284C7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://mohammedjabir.me)
+<!-- Primary Action Links (Shields.io — Clean Obsidian & Signal Crimson/Emerald Palette) -->
+[![Portfolio](https://img.shields.io/badge/Portfolio-mohammedjabir.me-E11D48?style=for-the-badge&logo=googlechrome&logoColor=white)](https://mohammedjabir.me)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-mohammed--jabir-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mohammed--jabir)
 [![X](https://img.shields.io/badge/X-@mohammedjabir____-0F172A?style=for-the-badge&logo=x&logoColor=white)](https://x.com/mohammedjabir__)
 [![Medium](https://img.shields.io/badge/Medium-@mohammed--jabir-12100E?style=for-the-badge&logo=medium&logoColor=white)](https://medium.com/@mohammed-jabir)
@@ -21,13 +21,24 @@
 
 ---
 
-### About Me · Builder Profile
+<!-- 02. Custom Red Squares Kinetic Wordmark + Real 53-Week Contribution Matrix -->
+<div align="center">
+  <img src="assets/red-squares-matrix.svg" alt="Mohammed Jabir — Red Squares 53-Week Contribution Matrix" width="100%" />
+</div>
 
-I help businesses turn manual workflows and product ideas into **live, deployed web apps and AI automations in days instead of months** — combining **Python & HTML/CSS fundamentals** with **AI-Native Engineering**, **self-hosted `n8n`**, **Model Context Protocol (MCP)**, and cloud infrastructure (**Coolify VPS, Cloudflare, Vercel**).
+<br />
 
-- **Availability:** **Open immediately** for remote start or immediate UAE relocation — and **guaranteed on-ground in Dubai / Abu Dhabi right after Eid (Mid-March 2027)**.
-- **Live UAE Client Delivery:** Built and deployed [bitbondit.com](https://www.bitbondit.com) for **BitBond IT LLC** (ADMCC-approved IT & CCTV integrator, Abu Dhabi) featuring an interactive Project Estimator wired to Google Sheets & instant SMTP lead alerts.
-- **Self-Hosted Automation Stack:** Running production self-hosted **`n8n` + PostgreSQL + Instance-Level MCP** on my own Coolify Linux VPS behind Cloudflare DNS & SSL for human-approved AI workflows and outreach automation.
+<!-- 03. Custom Commit Grid — 3-Card Modular Bento System -->
+<div align="center">
+  <img src="assets/commit-grid-cards.svg" alt="Mohammed Jabir — Commit Grid Modular Cards" width="100%" />
+</div>
+
+<br />
+
+<!-- 04. Custom Animated 26-Week Activity Velocity Graph -->
+<div align="center">
+  <img src="assets/activity-graph.svg" alt="Mohammed Jabir — 26-Week Contribution Activity Graph" width="100%" />
+</div>
 
 ---
 
@@ -44,45 +55,12 @@ I help businesses turn manual workflows and product ideas into **live, deployed 
 
 ---
 
-### Core Toolkit & Stack
-
-<div align="center">
-
-**AI Automation & Agents**  
-![n8n](https://img.shields.io/badge/n8n_Self--Hosted-EA4B71?style=flat-square&logo=n8n&logoColor=white)
-![MCP](https://img.shields.io/badge/Model_Context_Protocol-38BDF8?style=flat-square&logo=anthropic&logoColor=white)
-![AI Agents](https://img.shields.io/badge/AI_Agents_%26_RAG-10B981?style=flat-square&logo=openai&logoColor=white)
-![WhatsApp API](https://img.shields.io/badge/WhatsApp_Automation-25D366?style=flat-square&logo=whatsapp&logoColor=white)
-![Spec-Driven AI](https://img.shields.io/badge/AI--Native_Prototyping-6366F1?style=flat-square&logo=githubcopilot&logoColor=white)
-
-**Foundations, Cloud & Deployment**  
-![Python](https://img.shields.io/badge/Python_OOP_%26_APIs-3776AB?style=flat-square&logo=python&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-![Coolify](https://img.shields.io/badge/Coolify_VPS-6B21A8?style=flat-square&logo=docker&logoColor=white)
-![Cloudflare](https://img.shields.io/badge/Cloudflare_Edge_%26_DNS-F38020?style=flat-square&logo=cloudflare&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-0F172A?style=flat-square&logo=vercel&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![GitHub](https://img.shields.io/badge/Git_%26_GitHub-181717?style=flat-square&logo=github&logoColor=white)
-
-</div>
-
----
-
-### Live GitHub Metrics
-
-<div align="center">
-  <img height="170" src="https://github-stats-extended.vercel.app/api?username=MohammedJabir18&show_icons=true&hide_border=false&bg_color=07090F&title_color=38BDF8&text_color=E2E8F0&icon_color=10B981&border_color=1E293B" alt="Mohammed Jabir GitHub Stats" />
-  <img height="170" src="https://streak-stats.demolab.com?user=MohammedJabir18&background=07090F&border=1E293B&ring=38BDF8&fire=10B981&currStreakLabel=38BDF8&sideLabels=E2E8F0&currStreakNum=F8FAFC&sideNums=F8FAFC&dates=94A3B8" alt="Mohammed Jabir GitHub Streak" />
-</div>
-
 <details>
-<summary><b>Expand Detailed Contribution & Language Analytics</b></summary>
+<summary><b>Expand Extended Live GitHub Stats & Language Breakdown</b></summary>
 <br />
 <div align="center">
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=MohammedJabir18&theme=tokyonight" alt="Mohammed Jabir Profile Details" width="92%" />
-  <br /><br />
-  <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=MohammedJabir18&layout=compact&bg_color=07090F&title_color=38BDF8&text_color=E2E8F0&border_color=1E293B" alt="Top Languages" />
+  <img height="168" src="https://github-stats-extended.vercel.app/api?username=MohammedJabir18&show_icons=true&hide_border=false&bg_color=08090C&title_color=FB7185&text_color=E2E8F0&icon_color=E11D48&border_color=1E2230" alt="Mohammed Jabir GitHub Stats" />
+  <img height="168" src="https://streak-stats.demolab.com?user=MohammedJabir18&background=08090C&border=1E2230&ring=E11D48&fire=FB7185&currStreakLabel=FB7185&sideLabels=E2E8F0&currStreakNum=F8FAFC&sideNums=F8FAFC&dates=94A3B8" alt="Mohammed Jabir GitHub Streak" />
 </div>
 </details>
 
@@ -90,10 +68,10 @@ I help businesses turn manual workflows and product ideas into **live, deployed 
 
 <div align="center">
 
-![Profile Views](https://komarev.com/ghpvc/?username=MohammedJabir18&label=PROFILE%20VIEWS&color=0284C7&style=flat-square)
+![Profile Views](https://komarev.com/ghpvc/?username=MohammedJabir18&label=PROFILE%20VIEWS&color=E11D48&style=flat-square)
 [![Buy Me a Coffee](https://img.shields.io/badge/Support_OSS-Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mohammedjabir)
 
 <br />
-<sub><a href="https://mohammedjabir.me">mohammedjabir.me</a> · Open to Immediate UAE Relocation / Remote · On-Ground Dubai Post-Eid Mar 2027</sub>
+<sub><a href="https://mohammedjabir.me">mohammedjabir.me</a> · Custom SVG visualizations generated from live GitHub GraphQL · Open to Immediate UAE Relocation / Remote · On-Ground Dubai Post-Eid Mar 2027</sub>
 
 </div>

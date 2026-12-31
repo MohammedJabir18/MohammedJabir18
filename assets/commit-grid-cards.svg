@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="236" viewBox="0 0 1200 236" role="img" aria-label="Mohammed Jabir Commit Grid Modular Cards">
+  <defs>
+    <style>
+      .mono-xs { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 10px; letter-spacing: 0.1em; }
+      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 14px; font-weight: 600; fill: #F8FAFC; }
+      .kpi { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 28px; font-weight: 700; fill: #F8FAFC; }
+      .body { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 12px; fill: #94A3B8; }
+      .hi { fill: #E2E8F0; font-weight: 600; }
+      @keyframes cardIn {
+        0% { opacity: 0; transform: translateY(10px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      .c1 { animation: cardIn 0.55s ease-out 0.05s both; }
+      .c2 { animation: cardIn 0.55s ease-out 0.20s both; }
+      .c3 { animation: cardIn 0.55s ease-out 0.35s both; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="236" rx="14" fill="#08090C"/>
+
+  <!-- CARD 01: COMMIT GRID VELOCITY -->
+  <g class="c1">
+    <rect x="16" y="14" width="376" height="208" rx="11" fill="#0D1017" stroke="#1E2230" stroke-width="1.2"/>
+    <rect x="16" y="14" width="96" height="2.5" rx="1" fill="#E11D48"/>
+    <text x="42" y="42" class="mono-xs" fill="#FB7185">01 / COMMIT GRID</text>
+    <text x="42" y="64" class="card-title">Build Cadence &amp; Real Output</text>
+
+    <text x="42" y="106" class="kpi">794</text>
+    <text x="112" y="96" class="mono-xs" fill="#64748B">12M COMMITS</text>
+    <text x="112" y="111" class="mono-xs" fill="#94A3B8">115 ACTIVE DAYS</text>
+
+    <text x="236" y="106" class="kpi">13</text>
+    <text x="278" y="96" class="mono-xs" fill="#64748B">PUBLIC REPOS</text>
+    <text x="278" y="111" class="mono-xs" fill="#94A3B8">PEAK 64/DAY</text>
+
+    <!-- 12-week live mini commit square heatmap -->
+    <rect x="42" y="136" width="8" height="8" rx="1.8" fill="#141720"/><rect x="42" y="146" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="42" y="156" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="42" y="166" width="8" height="8" rx="1.8" fill="#141720"/><rect x="42" y="176" width="8" height="8" rx="1.8" fill="#141720"/><rect x="42" y="186" width="8" height="8" rx="1.8" fill="#141720"/><rect x="42" y="196" width="8" height="8" rx="1.8" fill="#141720"/><rect x="53" y="136" width="8" height="8" rx="1.8" fill="#E11D48"/><rect x="53" y="146" width="8" height="8" rx="1.8" fill="#E11D48"/><rect x="53" y="156" width="8" height="8" rx="1.8" fill="#E11D48"/><rect x="53" y="166" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="53" y="176" width="8" height="8" rx="1.8" fill="#E11D48"/><rect x="53" y="186" width="8" height="8" rx="1.8" fill="#E11D48"/><rect x="53" y="196" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="64" y="136" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="64" y="146" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="64" y="156" width="8" height="8" rx="1.8" fill="#FB7185"/><rect x="64" y="166" width="8" height="8" rx="1.8" fill="#FB7185"/><rect x="64" y="176" width="8" height="8" rx="1.8" fill="#E11D48"/><rect x="64" y="186" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="64" y="196" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="75" y="136" width="8" height="8" rx="1.8" fill="#141720"/><rect x="75" y="146" width="8" height="8" rx="1.8" fill="#141720"/><rect x="75" y="156" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="75" y="166" width="8" height="8" rx="1.8" fill="#FB7185"/><rect x="75" y="176" width="8" height="8" rx="1.8" fill="#E11D48"/><rect x="75" y="186" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="75" y="196" width="8" height="8" rx="1.8" fill="#141720"/><rect x="86" y="136" width="8" height="8" rx="1.8" fill="#141720"/><rect x="86" y="146" width="8" height="8" rx="1.8" fill="#141720"/><rect x="86" y="156" width="8" height="8" rx="1.8" fill="#141720"/><rect x="86" y="166" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="86" y="176" width="8" height="8" rx="1.8" fill="#141720"/><rect x="86" y="186" width="8" height="8" rx="1.8" fill="#141720"/><rect x="86" y="196" width="8" height="8" rx="1.8" fill="#141720"/><rect x="97" y="136" width="8" height="8" rx="1.8" fill="#141720"/><rect x="97" y="146" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="97" y="156" width="8" height="8" rx="1.8" fill="#141720"/><rect x="97" y="166" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="97" y="176" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="97" y="186" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="97" y="196" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="108" y="136" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="108" y="146" width="8" height="8" rx="1.8" fill="#141720"/><rect x="108" y="156" width="8" height="8" rx="1.8" fill="#141720"/><rect x="108" y="166" width="8" height="8" rx="1.8" fill="#141720"/><rect x="108" y="176" width="8" height="8" rx="1.8" fill="#141720"/><rect x="108" y="186" width="8" height="8" rx="1.8" fill="#141720"/><rect x="108" y="196" width="8" height="8" rx="1.8" fill="#141720"/><rect x="119" y="136" width="8" height="8" rx="1.8" fill="#141720"/><rect x="119" y="146" width="8" height="8" rx="1.8" fill="#141720"/><rect x="119" y="156" width="8" height="8" rx="1.8" fill="#141720"/><rect x="119" y="166" width="8" height="8" rx="1.8" fill="#141720"/><rect x="119" y="176" width="8" height="8" rx="1.8" fill="#141720"/><rect x="119" y="186" width="8" height="8" rx="1.8" fill="#141720"/><rect x="119" y="196" width="8" height="8" rx="1.8" fill="#141720"/><rect x="130" y="136" width="8" height="8" rx="1.8" fill="#141720"/><rect x="130" y="146" width="8" height="8" rx="1.8" fill="#141720"/><rect x="130" y="156" width="8" height="8" rx="1.8" fill="#141720"/><rect x="130" y="166" width="8" height="8" rx="1.8" fill="#141720"/><rect x="130" y="176" width="8" height="8" rx="1.8" fill="#141720"/><rect x="130" y="186" width="8" height="8" rx="1.8" fill="#141720"/><rect x="130" y="196" width="8" height="8" rx="1.8" fill="#141720"/><rect x="141" y="136" width="8" height="8" rx="1.8" fill="#141720"/><rect x="141" y="146" width="8" height="8" rx="1.8" fill="#141720"/><rect x="141" y="156" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="141" y="166" width="8" height="8" rx="1.8" fill="#141720"/><rect x="141" y="176" width="8" height="8" rx="1.8" fill="#141720"/><rect x="141" y="186" width="8" height="8" rx="1.8" fill="#141720"/><rect x="141" y="196" width="8" height="8" rx="1.8" fill="#141720"/><rect x="152" y="136" width="8" height="8" rx="1.8" fill="#141720"/><rect x="152" y="146" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="152" y="156" width="8" height="8" rx="1.8" fill="#E11D48"/><rect x="152" y="166" width="8" height="8" rx="1.8" fill="#141720"/><rect x="152" y="176" width="8" height="8" rx="1.8" fill="#141720"/><rect x="152" y="186" width="8" height="8" rx="1.8" fill="#FB7185"/><rect x="152" y="196" width="8" height="8" rx="1.8" fill="#FB7185"/><rect x="163" y="136" width="8" height="8" rx="1.8" fill="#9F1239"/><rect x="163" y="146" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="163" y="156" width="8" height="8" rx="1.8" fill="#5C0A1E"/><rect x="163" y="166" width="8" height="8" rx="1.8" fill="#141720"/><rect x="163" y="176" width="8" height="8" rx="1.8" fill="#E11D48"/>
+    <text x="184" y="162" class="mono-xs" fill="#64748B">LAST 12 WEEKS</text>
+    <text x="184" y="180" class="mono-xs" fill="#10B981">● ZERO BOT COMMITS</text>
+    <text x="184" y="198" class="mono-xs" fill="#94A3B8">100% REAL BUILDS</text>
+  </g>
+
+  <!-- CARD 02: LIVE UAE SYSTEMS & PROOF -->
+  <g class="c2">
+    <rect x="412" y="14" width="376" height="208" rx="11" fill="#0D1017" stroke="#1E2230" stroke-width="1.2"/>
+    <rect x="412" y="14" width="96" height="2.5" rx="1" fill="#10B981"/>
+    <text x="438" y="42" class="mono-xs" fill="#34D399">02 / LIVE UAE PROOF</text>
+    <text x="438" y="64" class="card-title">Deployed Client &amp; Edge Systems</text>
+
+    <rect x="438" y="80" width="8" height="8" rx="2" fill="#E11D48"/>
+    <text x="456" y="88" class="body"><tspan class="hi">BitBond IT (Abu Dhabi):</tspan> bitbondit.com live</text>
+
+    <rect x="438" y="108" width="8" height="8" rx="2" fill="#10B981"/>
+    <text x="456" y="116" class="body"><tspan class="hi">Self-Hosted n8n:</tspan> Coolify VPS + MCP SSL</text>
+
+    <rect x="438" y="136" width="8" height="8" rx="2" fill="#FB7185"/>
+    <text x="456" y="144" class="body"><tspan class="hi">Tabby UAE MCP:</tspan> Open-source GCC BNPL</text>
+
+    <rect x="438" y="164" width="8" height="8" rx="2" fill="#94A3B8"/>
+    <text x="456" y="172" class="body"><tspan class="hi">AI-Assisted Builds:</tspan> CUBIX · Greenara · BillZen</text>
+
+    <line x1="438" y1="190" x2="762" y2="190" stroke="#191D29" stroke-width="1"/>
+    <text x="438" y="208" class="mono-xs" fill="#34D399">OPEN IMMEDIATELY · DUBAI / ABU DHABI READY</text>
+  </g>
+
+  <!-- CARD 03: CORE STACK MATRIX -->
+  <g class="c3">
+    <rect x="808" y="14" width="376" height="208" rx="11" fill="#0D1017" stroke="#1E2230" stroke-width="1.2"/>
+    <rect x="808" y="14" width="96" height="2.5" rx="1" fill="#F8FAFC"/>
+    <text x="844" y="42" class="mono-xs" fill="#94A3B8">03 / BUILDER MATRIX</text>
+    <text x="844" y="62" class="card-title">Hands-On Automation &amp; Web Stack</text>
+    <text x="844" y="87" class="mono-xs" fill="#CBD5E1">n8n + AI Agents</text><rect x="1018" y="78" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1031" y="78" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1044" y="78" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1057" y="78" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1070" y="78" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1083" y="78" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1096" y="78" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1109" y="78" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1122" y="78" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1135" y="78" width="9" height="9" rx="2" fill="#181C27"/><text x="844" y="114" class="mono-xs" fill="#CBD5E1">MCP &amp; Webhooks</text><rect x="1018" y="105" width="9" height="9" rx="2" fill="#FB7185"/><rect x="1031" y="105" width="9" height="9" rx="2" fill="#FB7185"/><rect x="1044" y="105" width="9" height="9" rx="2" fill="#FB7185"/><rect x="1057" y="105" width="9" height="9" rx="2" fill="#FB7185"/><rect x="1070" y="105" width="9" height="9" rx="2" fill="#FB7185"/><rect x="1083" y="105" width="9" height="9" rx="2" fill="#FB7185"/><rect x="1096" y="105" width="9" height="9" rx="2" fill="#FB7185"/><rect x="1109" y="105" width="9" height="9" rx="2" fill="#FB7185"/><rect x="1122" y="105" width="9" height="9" rx="2" fill="#FB7185"/><rect x="1135" y="105" width="9" height="9" rx="2" fill="#181C27"/><text x="844" y="141" class="mono-xs" fill="#CBD5E1">Python (OOP/APIs)</text><rect x="1018" y="132" width="9" height="9" rx="2" fill="#F43F5E"/><rect x="1031" y="132" width="9" height="9" rx="2" fill="#F43F5E"/><rect x="1044" y="132" width="9" height="9" rx="2" fill="#F43F5E"/><rect x="1057" y="132" width="9" height="9" rx="2" fill="#F43F5E"/><rect x="1070" y="132" width="9" height="9" rx="2" fill="#F43F5E"/><rect x="1083" y="132" width="9" height="9" rx="2" fill="#F43F5E"/><rect x="1096" y="132" width="9" height="9" rx="2" fill="#F43F5E"/><rect x="1109" y="132" width="9" height="9" rx="2" fill="#181C27"/><rect x="1122" y="132" width="9" height="9" rx="2" fill="#181C27"/><rect x="1135" y="132" width="9" height="9" rx="2" fill="#181C27"/><text x="844" y="168" class="mono-xs" fill="#CBD5E1">HTML5 / CSS3</text><rect x="1018" y="159" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1031" y="159" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1044" y="159" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1057" y="159" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1070" y="159" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1083" y="159" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1096" y="159" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1109" y="159" width="9" height="9" rx="2" fill="#E11D48"/><rect x="1122" y="159" width="9" height="9" rx="2" fill="#181C27"/><rect x="1135" y="159" width="9" height="9" rx="2" fill="#181C27"/><text x="844" y="195" class="mono-xs" fill="#CBD5E1">Coolify &amp; Cloudflare</text><rect x="1018" y="186" width="9" height="9" rx="2" fill="#10B981"/><rect x="1031" y="186" width="9" height="9" rx="2" fill="#10B981"/><rect x="1044" y="186" width="9" height="9" rx="2" fill="#10B981"/><rect x="1057" y="186" width="9" height="9" rx="2" fill="#10B981"/><rect x="1070" y="186" width="9" height="9" rx="2" fill="#10B981"/><rect x="1083" y="186" width="9" height="9" rx="2" fill="#10B981"/><rect x="1096" y="186" width="9" height="9" rx="2" fill="#10B981"/><rect x="1109" y="186" width="9" height="9" rx="2" fill="#10B981"/><rect x="1122" y="186" width="9" height="9" rx="2" fill="#10B981"/><rect x="1135" y="186" width="9" height="9" rx="2" fill="#181C27"/>
+  </g>
+</svg>
