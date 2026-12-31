@@ -58,7 +58,8 @@ EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)"
 SANS = "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif"
 MONO = "ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace"
 
-CYCLE_S = 14.0  # 1.5s Greenara skeleton -> 1.6s crisp spring reveal -> 10.0s serene rest -> 0.9s soft reset
+# One-shot Greenara Skeleton -> Live Spring Reveal timings (plays ONCE on page load/refresh, NEVER loops back!)
+# Staggered down the page to match natural downward scroll pace, then locks rock-solid forever.
 
 FONT_5X7 = {
     "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
@@ -86,34 +87,33 @@ REDUCED_MOTION_CSS = (
 
 
 # ---------------------------------------------------------------------------
-# GREENARA 14s SKELETON-TO-LIVE MOTION ENGINE HELPERS
+# GREENARA ONE-SHOT SKELETON-TO-LIVE MOTION ENGINE HELPERS (ZERO REPEATING LOOPS!)
 # ---------------------------------------------------------------------------
-def skel_cycle_css(phase_s: float = 0.0) -> str:
+def skel_once_css(reveal_s: float = 0.85) -> str:
     """
-    Synchronized 14s Greenara skeleton -> spring live arrival -> 10s calm rest -> soft reset.
-      0% - 9%:   Clean dark `shimmer-bar` skeleton active
-      9% - 13%:  Skeleton fades out while live content springs up (translateY 12px -> 0, scale 0.994 -> 1)
-      13% - 93%: 11.2 FULL SECONDS of rock-solid serene stillness at rest!
-      93% - 100%: Gentle crossfade reset ready for next scroll viewing
+    One-shot Greenara skeleton -> spring live arrival (plays ONCE on refresh/load, locks forever!).
+      0s -> reveal_s:            Clean dark matte `shimmer-bar` skeleton active
+      reveal_s -> +360ms:        Skeleton smoothly dissolves (`visibility: hidden` at end, zero CPU/GPU use)
+      reveal_s + 60ms -> +480ms: Live content springs cleanly into place and stays 100% locked at rest forever!
     """
+    gloss_iters = max(2, int(math.ceil((reveal_s + 0.6) / 1.25)))
     return f"""
-      @keyframes skelVis {{
-        0%, 8.5% {{ opacity: 1; }}
-        12.5%, 94% {{ opacity: 0; }}
-        98.5%, 100% {{ opacity: 1; }}
+      @keyframes skelOut {{
+        0% {{ opacity: 1; visibility: visible; }}
+        99% {{ opacity: 0; visibility: visible; }}
+        100% {{ opacity: 0; visibility: hidden; }}
       }}
       @keyframes skelGloss {{
         0% {{ transform: translateX(-100%); }}
         100% {{ transform: translateX(130%); }}
       }}
-      @keyframes liveVis {{
-        0%, 9% {{ opacity: 0; transform: translateY(11px) scale(0.995); }}
-        14.5%, 92.5% {{ opacity: 1; transform: translateY(0px) scale(1); }}
-        97%, 100% {{ opacity: 0; transform: translateY(4px) scale(0.998); }}
+      @keyframes liveIn {{
+        0% {{ opacity: 0; transform: translateY(12px) scale(0.994); }}
+        100% {{ opacity: 1; transform: translateY(0px) scale(1); }}
       }}
-      .skel-layer {{ animation: skelVis {CYCLE_S}s {EASE_OUT} {phase_s:.2f}s infinite both; }}
-      .skel-gloss {{ animation: skelGloss 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite; }}
-      .live-layer {{ transform-box: fill-box; transform-origin: center; animation: liveVis {CYCLE_S}s {EASE_SPRING} {phase_s:.2f}s infinite both; }}
+      .skel-layer {{ animation: skelOut 360ms {EASE_OUT} {reveal_s:.2f}s 1 forwards; }}
+      .skel-gloss {{ animation: skelGloss 1.25s cubic-bezier(0.4, 0, 0.2, 1) {gloss_iters}; }}
+      .live-layer {{ transform-box: fill-box; transform-origin: center; animation: liveIn 420ms {EASE_SPRING} {reveal_s + 0.06:.2f}s 1 both; }}
     """
 
 
@@ -128,18 +128,17 @@ def skel_shimmer_defs(uid: str) -> str:
     )
 
 
-def odometer_cycle_css(prefix: str, step_h: float, phase_s: float = 0.0) -> str:
-    """14s synchronized Greenara OdometerNumber reels: roll 0->target at 10%-18%, hold locked until 94%."""
+def odometer_once_css(prefix: str, step_h: float) -> str:
+    """One-shot Greenara OdometerNumber reels: roll cleanly 0 -> target ONCE (640ms) and lock forever."""
     lines = []
     for d in range(10):
         ty = -d * step_h
         lines.append(
             f"@keyframes {prefix}d{d} {{ "
-            f"0%, 10% {{ transform: translateY(0px); }} "
-            f"18%, 94% {{ transform: translateY({ty:.2f}px); }} "
-            f"100% {{ transform: translateY(0px); }} }}"
+            f"0% {{ transform: translateY(0px); }} "
+            f"100% {{ transform: translateY({ty:.2f}px); }} }}"
         )
-        lines.append(f".{prefix}r{d} {{ animation: {prefix}d{d} {CYCLE_S}s {EASE_SPRING} infinite both; }}")
+        lines.append(f".{prefix}r{d} {{ animation: {prefix}d{d} 640ms {EASE_SPRING} 1 both; }}")
     return "\n      ".join(lines)
 
 
@@ -523,10 +522,11 @@ def build_hero_editorial_portrait(portrait_path: Path) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 02. FULL GITHUB AVATAR + GREENARA 14s SKELETON-TO-LIVE ODOMETER BENTO
+# 02. FULL GITHUB AVATAR + GREENARA ONE-SHOT SKELETON-TO-LIVE ODOMETER BENTO
 # ---------------------------------------------------------------------------
 def build_pixel_identity_hero(avatar_path: Path, m: dict) -> str:
-    phase = 0.0
+    reveal_s = 0.85
+    inner_s = reveal_s + 0.14
     avatar_uri = render_full_github_avatar_matrix(avatar_path, grid_n=48)
 
     wm_rects = []
@@ -544,17 +544,17 @@ def build_pixel_identity_hero(avatar_path: Path, m: dict) -> str:
                     wm_rects.append(f'<rect x="{wx + c * step_w:.1f}" y="{wy + r * step_w:.1f}" width="{sq}" height="{sq}" rx="1.4" fill="{fill}"/>')
         wx += (w_cols + 1) * step_w
 
-    c1_d, c1_el = svg_odometer("k1", "id_", str(m["total_year"]), 340, 214, 20, TXT_PRI, phase_s=phase)
-    c2_d, c2_el = svg_odometer("k2", "id_", str(m["repos"]), 634, 214, 20, TXT_PRI, phase_s=phase + 0.08)
-    c3_d, c3_el = svg_odometer("k3", "id_", f'{m["longest_streak"]}d', 928, 214, 20, TXT_PRI, phase_s=phase + 0.16)
+    c1_d, c1_el = svg_odometer("k1", "id_", str(m["total_year"]), 340, 214, 20, TXT_PRI, phase_s=inner_s)
+    c2_d, c2_el = svg_odometer("k2", "id_", str(m["repos"]), 634, 214, 20, TXT_PRI, phase_s=inner_s + 0.08)
+    c3_d, c3_el = svg_odometer("k3", "id_", f'{m["longest_streak"]}d', 928, 214, 20, TXT_PRI, phase_s=inner_s + 0.16)
 
     m1_d, m1_el = svg_glass_medallion("gm1", 310, 214, 16, GRN_MD, f'<polyline points="303,217 308,211 312,215 317,209" fill="none" stroke="{GRN_HI}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
     m2_d, m2_el = svg_glass_medallion("gm2", 604, 214, 16, RED_MD, f'<rect x="598" y="208" width="12" height="12" rx="2.5" fill="none" stroke="{RED_HI}" stroke-width="1.7"/><line x1="601" y1="214" x2="607" y2="214" stroke="{RED_HI}" stroke-width="1.5" stroke-linecap="round"/>')
     m3_d, m3_el = svg_glass_medallion("gm3", 898, 214, 16, CYN_MD, f'<path d="M 898 206 L 894 214 L 899 214 L 897 222 L 903 213 L 898 213 Z" fill="none" stroke="{CYN_HI}" stroke-width="1.5" stroke-linejoin="round"/>')
 
-    sp1 = svg_mini_spark_bars(504, 229, [26, 48, 38, 82, 64], GRN_MD, phase)
-    sp2 = svg_mini_spark_bars(798, 229, [30, 42, 68, 52, 85], RED_MD, phase + 0.08)
-    sp3 = svg_mini_spark_bars(1118, 229, [22, 36, 94, 54, 46], CYN_MD, phase + 0.16)
+    sp1 = svg_mini_spark_bars(504, 229, [26, 48, 38, 82, 64], GRN_MD, inner_s)
+    sp2 = svg_mini_spark_bars(798, 229, [30, 42, 68, 52, 85], RED_MD, inner_s + 0.08)
+    sp3 = svg_mini_spark_bars(1118, 229, [22, 36, 94, 54, 46], CYN_MD, inner_s + 0.16)
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="264" viewBox="0 0 1200 264" role="img" aria-label="Mohammed Jabir — Full GitHub Avatar Identity Bento">
   <defs>
@@ -567,14 +567,10 @@ def build_pixel_identity_hero(avatar_path: Path, m: dict) -> str:
       .sub {{ font-family: {SANS}; font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; fill: {TXT_PRI}; }}
       .meta {{ font-family: {SANS}; font-size: 12.5px; fill: {TXT_SEC}; }}
       .kpi-l {{ font-family: {SANS}; font-size: 11.5px; fill: {TXT_MUT}; }}
-      @keyframes sparkCycle {{
-        0%, 10% {{ transform: scaleY(0); }}
-        18%, 93% {{ transform: scaleY(1); }}
-        100% {{ transform: scaleY(0); }}
-      }}
-      .spark-rise {{ animation: sparkCycle {CYCLE_S}s {EASE_SPRING} infinite both; }}
-      {skel_cycle_css(phase)}
-      {odometer_cycle_css("id_", 24.8, phase)}
+      @keyframes sparkUp {{ 0% {{ transform: scaleY(0); }} 100% {{ transform: scaleY(1); }} }}
+      .spark-rise {{ animation: sparkUp 520ms {EASE_SPRING} 1 both; }}
+      {skel_once_css(reveal_s)}
+      {odometer_once_css("id_", 24.8)}
       {REDUCED_MOTION_CSS}
     </style>
   </defs>
@@ -626,7 +622,8 @@ def build_pixel_identity_hero(avatar_path: Path, m: dict) -> str:
 # 03. ABOUT · GIT LOG (Greenara TableSkeleton -> Directional Row Arrival)
 # ---------------------------------------------------------------------------
 def build_about_gitlog(m: dict) -> str:
-    phase = 1.0
+    reveal_s = 1.35
+    inner_s = reveal_s + 0.12
     commits = [
         ("a1e086d", "HEAD → main", "AI-Native Systems Builder & Automation Architect · Next.js, Rust/Tauri, n8n, MCP", "now", GRN_MD, True),
         ("9bd2c18", "flagships", "Shipped CUBIX UAE PINT-AE ERP, Greenara Field PWA (612 req/s) & NexApply UAE OS", "production", RED_MD, False),
@@ -638,7 +635,7 @@ def build_about_gitlog(m: dict) -> str:
     rows, skel_rows = [], []
     for i, (sha, tag, msg, when, col, active) in enumerate(commits):
         y = 104 + i * 32
-        delay = phase + i * 0.06
+        delay = inner_s + i * 0.055
         bg = f'<rect x="66" y="{y - 18}" width="1104" height="28" rx="8" fill="{BG_TILE}" stroke="{BORDER_SUB}" stroke-width="1"/>' if active else ""
         skel_rows.append(f'<rect x="34" y="{y - 16}" width="{1080 - (i % 3) * 90}" height="22" rx="7" fill="{BG_SKEL}"/>')
         rows.append(
@@ -662,19 +659,11 @@ def build_about_gitlog(m: dict) -> str:
       .mono {{ font-family: {MONO}; font-size: 12px; font-variant-numeric: tabular-nums; }}
       .tag {{ font-family: {MONO}; font-size: 10.5px; font-weight: 600; }}
       .msg {{ font-family: {SANS}; font-size: 13px; fill: #E4E4E7; }}
-      @keyframes rowSlide {{
-        0%, 9.5% {{ opacity: 0; transform: translateX(14px); }}
-        15.5%, 93% {{ opacity: 1; transform: translateX(0px); }}
-        100% {{ opacity: 0; transform: translateX(0px); }}
-      }}
-      @keyframes railCycle {{
-        0%, 9.5% {{ stroke-dashoffset: 1; }}
-        17%, 93% {{ stroke-dashoffset: 0; }}
-        100% {{ stroke-dashoffset: 1; }}
-      }}
-      .row {{ animation: rowSlide {CYCLE_S}s {EASE_SPRING} infinite both; }}
-      .rail {{ stroke-dasharray: 1; animation: railCycle {CYCLE_S}s {EASE_SPRING} {phase:.2f}s infinite both; }}
-      {skel_cycle_css(phase)}
+      @keyframes rowSlide {{ 0% {{ opacity: 0; transform: translateX(14px); }} 100% {{ opacity: 1; transform: translateX(0px); }} }}
+      @keyframes railDraw {{ 0% {{ stroke-dashoffset: 1; }} 100% {{ stroke-dashoffset: 0; }} }}
+      .row {{ animation: rowSlide 340ms {EASE_SPRING} 1 both; }}
+      .rail {{ stroke-dasharray: 1; stroke-dashoffset: 1; animation: railDraw 640ms {EASE_SPRING} {inner_s:.2f}s 1 forwards; }}
+      {skel_once_css(reveal_s)}
       {REDUCED_MOTION_CSS}
     </style>
   </defs>
@@ -704,7 +693,8 @@ def build_about_gitlog(m: dict) -> str:
 # 04. POWERS · MODERN PRODUCTION TECH STACK (Greenara 20-Segment Capsule Cascade)
 # ---------------------------------------------------------------------------
 def build_powers_tech_stack() -> str:
-    phase = 2.0
+    reveal_s = 2.05
+    inner_s = reveal_s + 0.14
     powers = [
         ("Next.js, React & TypeScript", "App Router, Offline PWAs & D3Motion UI", 94, GRN_MD, "NX"),
         ("Self-Hosted n8n & AI Agents", "Instance-Level MCP & guardrailed flows", 92, RED_MD, "N8N"),
@@ -723,7 +713,7 @@ def build_powers_tech_stack() -> str:
     extra_defs, rows_svg, skel_rows = [], [], []
     for i, (name, sub, pct, col, code) in enumerate(powers):
         ry = 104 + i * 50
-        row_phase = phase + i * 0.07
+        row_phase = inner_s + i * 0.065
         cx, cy = 53.0, ry
 
         skel_rows.append(
@@ -792,14 +782,10 @@ def build_powers_tech_stack() -> str:
       .meta {{ font-family: {SANS}; font-size: 12.5px; fill: {TXT_MUT}; }}
       .skill {{ font-family: {SANS}; font-size: 14.5px; font-weight: 600; fill: {TXT_PRI}; }}
       .sub {{ font-family: {SANS}; font-size: 11.5px; fill: {TXT_MUT}; }}
-      @keyframes capCycle {{
-        0%, 10% {{ transform: scaleX(0); }}
-        17%, 93.5% {{ transform: scaleX(1); }}
-        100% {{ transform: scaleX(0); }}
-      }}
-      .cap-fill {{ animation: capCycle {CYCLE_S}s {EASE_SPRING} infinite both; }}
-      {skel_cycle_css(phase)}
-      {odometer_cycle_css("pw_", 17.36, phase)}
+      @keyframes capSettle {{ 0% {{ transform: scaleX(0); }} 100% {{ transform: scaleX(1); }} }}
+      .cap-fill {{ animation: capSettle 520ms {EASE_SPRING} 1 both; }}
+      {skel_once_css(reveal_s)}
+      {odometer_once_css("pw_", 17.36)}
       {REDUCED_MOTION_CSS}
     </style>
   </defs>
@@ -827,7 +813,8 @@ def build_powers_tech_stack() -> str:
 # 04B. LANGUAGES · GREENARA 3D SCULPTED PIE CHART (EXACT `portfolio-3d-pie.tsx` PORT!)
 # ---------------------------------------------------------------------------
 def build_languages_3d_pie() -> str:
-    phase = 3.0
+    reveal_s = 2.85
+    inner_s = reveal_s + 0.14
     # Real modern production languages across CUBIX, Greenara, InvoiceFlow, BillZen, Spendly, tabby-mcp-server
     slices_spec = [
         ("ts", "TypeScript", 44, "Next.js 16 · React 19 · Fastify · MCP", "#34D399", "#065F46", GRN_MD),
@@ -886,7 +873,7 @@ def build_languages_3d_pie() -> str:
             if s["pct"] >= 10 else ""
         )
         cls = "lead-pop" if s["is_lead"] else "wedge-in"
-        dly = phase + (0.20 if s["is_lead"] else idx_s * 0.045)
+        dly = inner_s + (0.24 if s["is_lead"] else idx_s * 0.045)
         pie_svg.append(
             f'<g class="{cls}" style="animation-delay:{dly:.3f}s">'
             f'{walls_xml}<path d="{s["top_path"]}" fill="{s["top"]}"/>{lbl_xml}'
@@ -901,7 +888,7 @@ def build_languages_3d_pie() -> str:
         row_bg = f'<rect x="576" y="{ry - 19}" width="584" height="40" rx="10" fill="{BG_TILE}" stroke="{BORDER}" stroke-width="1"/>' if is_lead else f'<rect x="576" y="{ry - 19}" width="584" height="40" rx="10" fill="#141418" stroke="{BORDER_SUB}" stroke-width="1"/>'
         skel_leg.append(f'<rect x="576" y="{ry - 19}" width="584" height="40" rx="10" fill="{BG_SKEL}"/>')
 
-        od_d, od_el = svg_odometer(f"lg_{i}", "lg_", f"{pct}%", 1142, ry + 5, 14, top_col if is_lead else "#E4E4E7", phase_s=phase + i * 0.06, anchor="end", font_weight=700)
+        od_d, od_el = svg_odometer(f"lg_{i}", "lg_", f"{pct}%", 1142, ry + 5, 14, top_col if is_lead else "#E4E4E7", phase_s=inner_s + i * 0.06, anchor="end", font_weight=700)
         odo_defs.append(od_d)
 
         # Mini inline share bar inside each legend row (Greenara style!)
@@ -933,20 +920,12 @@ def build_languages_3d_pie() -> str:
       .mono {{ font-family: {MONO}; font-size: 11px; }}
       .l-name {{ font-family: {SANS}; font-size: 13.5px; font-weight: 600; fill: {TXT_PRI}; }}
       .l-desc {{ font-family: {SANS}; font-size: 11px; fill: {TXT_MUT}; }}
-      @keyframes leadPop {{
-        0%, 11% {{ transform: translate(0px, 0px); }}
-        19%, 92% {{ transform: translate({lead_dx:.1f}px, {lead_dy:.1f}px); }}
-        100% {{ transform: translate(0px, 0px); }}
-      }}
-      @keyframes wedgeIn {{
-        0%, 9.5% {{ opacity: 0; transform: translateY(10px); }}
-        15.5%, 93% {{ opacity: 1; transform: translateY(0px); }}
-        100% {{ opacity: 0; transform: translateY(0px); }}
-      }}
-      .lead-pop {{ animation: leadPop {CYCLE_S}s {EASE_SPRING} infinite both; }}
-      .wedge-in {{ animation: wedgeIn {CYCLE_S}s {EASE_SPRING} infinite both; }}
-      {skel_cycle_css(phase)}
-      {odometer_cycle_css("lg_", 17.36, phase)}
+      @keyframes leadPop {{ 0% {{ transform: translate(0px, 0px); }} 100% {{ transform: translate({lead_dx:.1f}px, {lead_dy:.1f}px); }} }}
+      @keyframes wedgeIn {{ 0% {{ opacity: 0; transform: translateY(10px); }} 100% {{ opacity: 1; transform: translateY(0px); }} }}
+      .lead-pop {{ animation: leadPop 680ms {EASE_SPRING} 1 both; }}
+      .wedge-in {{ animation: wedgeIn 460ms {EASE_SPRING} 1 both; }}
+      {skel_once_css(reveal_s)}
+      {odometer_once_css("lg_", 17.36)}
       {REDUCED_MOTION_CSS}
     </style>
   </defs>
@@ -999,7 +978,8 @@ def build_languages_3d_pie() -> str:
 # 05. STATS PILL BARS + MODERN CORE ALLOCATION (14s Skeleton-to-Live Cycle)
 # ---------------------------------------------------------------------------
 def build_stats_and_waffle(m: dict) -> str:
-    phase = 4.0
+    reveal_s = 3.65
+    inner_s = reveal_s + 0.14
     bars = [
         ("Commits", m["commits"], 0.80, GRN_MD),
         ("90d Output", m["last90_total"], 0.94, RED_MD),
@@ -1013,7 +993,7 @@ def build_stats_and_waffle(m: dict) -> str:
         bx = 64 + bi * 102
         bh = max_h * frac
         by = base_y - bh
-        delay = phase + bi * 0.07
+        delay = inner_s + bi * 0.065
         od_d, od_el = svg_odometer(f"st_{bi}", "st_", str(val), bx + 18, by - 10, 14, TXT_PRI, phase_s=delay, anchor="middle", font_weight=700)
         odo_defs.append(od_d)
         skel_bars.append(f'<rect x="{bx}" y="{base_y - max_h:.0f}" width="36" height="{max_h:.0f}" rx="10" fill="{BG_SKEL}"/>')
@@ -1059,14 +1039,10 @@ def build_stats_and_waffle(m: dict) -> str:
       .lbl {{ font-family: {SANS}; font-size: 11.5px; fill: {TXT_SEC}; }}
       .leg {{ font-family: {SANS}; font-size: 13px; fill: #E4E4E7; }}
       .pct {{ font-family: {SANS}; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; fill: {TXT_SEC}; }}
-      @keyframes barCycle {{
-        0%, 10% {{ transform: scaleY(0); }}
-        18%, 93.5% {{ transform: scaleY(1); }}
-        100% {{ transform: scaleY(0); }}
-      }}
-      .bar-rise {{ animation: barCycle {CYCLE_S}s {EASE_SPRING} infinite both; }}
-      {skel_cycle_css(phase)}
-      {odometer_cycle_css("st_", 17.36, phase)}
+      @keyframes barUp {{ 0% {{ transform: scaleY(0); }} 100% {{ transform: scaleY(1); }} }}
+      .bar-rise {{ animation: barUp 580ms {EASE_SPRING} 1 both; }}
+      {skel_once_css(reveal_s)}
+      {odometer_once_css("st_", 17.36)}
       {REDUCED_MOTION_CSS}
     </style>
   </defs>
@@ -1109,7 +1085,8 @@ def build_stats_and_waffle(m: dict) -> str:
 # 06. ACTIVITY 90-DAY CURVE (14s Greenara Skeleton -> Odometer + Curve Draw-In)
 # ---------------------------------------------------------------------------
 def build_activity_cyan_panel(m: dict) -> str:
-    phase = 5.0
+    reveal_s = 4.45
+    inner_s = reveal_s + 0.14
     last90 = m["last90"]
     max_v = max(d["contributionCount"] for d in last90) or 10
     y_ceil = int(math.ceil(max_v / 20.0) * 20)
@@ -1148,10 +1125,10 @@ def build_activity_cyan_panel(m: dict) -> str:
     pill_x = peak[0] + 18 if peak[0] < 930 else peak[0] - 200
     pill_y = max(peak[1] - 16, 138)
 
-    o1_d, o1_el = svg_odometer("a1", "ac_", str(m["last90_total"]), 38, 88, 32, CYN_MD, phase_s=phase)
-    o2_d, o2_el = svg_odometer("a2", "ac_", str(m["last90_active"]), 328, 88, 32, TXT_PRI, phase_s=phase + 0.08)
-    o3_d, o3_el = svg_odometer("a3", "ac_", str(m["best_count"]), 604, 88, 32, RED_HI, phase_s=phase + 0.16)
-    o4_d, o4_el = svg_odometer("a4", "ac_", f'{m["longest_streak"]}d', 876, 88, 32, GRN_MD, phase_s=phase + 0.24)
+    o1_d, o1_el = svg_odometer("a1", "ac_", str(m["last90_total"]), 38, 88, 32, CYN_MD, phase_s=inner_s)
+    o2_d, o2_el = svg_odometer("a2", "ac_", str(m["last90_active"]), 328, 88, 32, TXT_PRI, phase_s=inner_s + 0.08)
+    o3_d, o3_el = svg_odometer("a3", "ac_", str(m["best_count"]), 604, 88, 32, RED_HI, phase_s=inner_s + 0.16)
+    o4_d, o4_el = svg_odometer("a4", "ac_", f'{m["longest_streak"]}d', 876, 88, 32, GRN_MD, phase_s=inner_s + 0.24)
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="370" viewBox="0 0 1200 370" role="img" aria-label="Mohammed Jabir — 90-Day Contribution Activity">
   <defs>
@@ -1167,20 +1144,12 @@ def build_activity_cyan_panel(m: dict) -> str:
       .sub {{ font-family: {SANS}; font-size: 12.5px; fill: {TXT_MUT}; }}
       .axis {{ font-family: {MONO}; font-size: 11px; font-variant-numeric: tabular-nums; fill: {TXT_MUT}; }}
       .pill {{ font-family: {SANS}; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; fill: {TXT_PRI}; }}
-      @keyframes curveCycle {{
-        0%, 10% {{ stroke-dashoffset: 1; }}
-        20%, 93% {{ stroke-dashoffset: 0; }}
-        100% {{ stroke-dashoffset: 1; }}
-      }}
-      @keyframes tipCycle {{
-        0%, 15% {{ opacity: 0; transform: translateY(6px); }}
-        21%, 92.5% {{ opacity: 1; transform: translateY(0px); }}
-        98%, 100% {{ opacity: 0; transform: translateY(0px); }}
-      }}
-      .curve {{ stroke-dasharray: 1; animation: curveCycle {CYCLE_S}s {EASE_SPRING} {phase:.2f}s infinite both; }}
-      .tip {{ animation: tipCycle {CYCLE_S}s {EASE_SPRING} {phase:.2f}s infinite both; }}
-      {skel_cycle_css(phase)}
-      {odometer_cycle_css("ac_", 39.68, phase)}
+      @keyframes curveDraw {{ 0% {{ stroke-dashoffset: 1; }} 100% {{ stroke-dashoffset: 0; }} }}
+      @keyframes tipIn {{ 0% {{ opacity: 0; transform: translateY(6px); }} 100% {{ opacity: 1; transform: translateY(0px); }} }}
+      .curve {{ stroke-dasharray: 1; stroke-dashoffset: 1; animation: curveDraw 820ms {EASE_SPRING} {inner_s:.2f}s 1 forwards; }}
+      .tip {{ animation: tipIn 380ms {EASE_SPRING} {inner_s + 0.56:.2f}s 1 both; }}
+      {skel_once_css(reveal_s)}
+      {odometer_once_css("ac_", 39.68)}
       {REDUCED_MOTION_CSS}
     </style>
   </defs>
@@ -1226,7 +1195,8 @@ def build_activity_cyan_panel(m: dict) -> str:
 # 07. 3D ISOMETRIC CONTRIBUTION CITY (14s Greenara Skeleton -> Rising City Wave)
 # ---------------------------------------------------------------------------
 def build_contribution_city(m: dict) -> str:
-    phase = 6.0
+    reveal_s = 5.25
+    inner_s = reveal_s + 0.14
     weeks = m["weeks"]
     tile_w, tile_h = 13.4, 6.7
     origin_x, origin_y = 342.0, 148.0
@@ -1253,7 +1223,7 @@ def build_contribution_city(m: dict) -> str:
                 pad = 0.11
                 b0, b1, b2, b3 = iso(wi + pad, di + pad, 0), iso(wi + 1 - pad, di + pad, 0), iso(wi + 1 - pad, di + 1 - pad, 0), iso(wi + pad, di + 1 - pad, 0)
                 t0, t1, t2, t3 = iso(wi + pad, di + pad, h), iso(wi + 1 - pad, di + pad, h), iso(wi + 1 - pad, di + 1 - pad, h), iso(wi + pad, di + 1 - pad, h)
-                rise_d = phase + min(0.75, wi * 0.014 + di * 0.015)
+                rise_d = inner_s + min(0.75, wi * 0.014 + di * 0.015)
                 towers.append((
                     wi + di,
                     f'<g class="tower-rise" style="animation-delay:{rise_d:.3f}s">'
@@ -1264,7 +1234,7 @@ def build_contribution_city(m: dict) -> str:
                 ))
 
     towers.sort(key=lambda item: item[0])
-    big_d, big_el = svg_odometer("cty", "ct_", str(m["total_year"]), 44, 108, 48, TXT_PRI, phase_s=phase, font_weight=800)
+    big_d, big_el = svg_odometer("cty", "ct_", str(m["total_year"]), 44, 108, 48, TXT_PRI, phase_s=inner_s, font_weight=800)
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="476" viewBox="0 0 1200 476" role="img" aria-label="The City I Built This Year — 3D Isometric Contribution Maquette">
   <defs>
@@ -1275,14 +1245,10 @@ def build_contribution_city(m: dict) -> str:
       .eyebrow {{ font-family: {MONO}; font-size: 11px; letter-spacing: 0.14em; fill: {TXT_MUT}; }}
       .sub {{ font-family: {SANS}; font-size: 13.5px; fill: {TXT_SEC}; }}
       .stat {{ font-family: {SANS}; font-size: 13px; font-variant-numeric: tabular-nums; fill: #E4E4E7; }}
-      @keyframes towerCycle {{
-        0%, 10% {{ opacity: 0; transform: translateY(16px); }}
-        17.5%, 93% {{ opacity: 1; transform: translateY(0px); }}
-        100% {{ opacity: 0; transform: translateY(0px); }}
-      }}
-      .tower-rise {{ animation: towerCycle {CYCLE_S}s {EASE_SPRING} infinite both; }}
-      {skel_cycle_css(phase)}
-      {odometer_cycle_css("ct_", 59.52, phase)}
+      @keyframes towerRise {{ 0% {{ opacity: 0; transform: translateY(16px); }} 100% {{ opacity: 1; transform: translateY(0px); }} }}
+      .tower-rise {{ animation: towerRise 580ms {EASE_SPRING} 1 both; }}
+      {skel_once_css(reveal_s)}
+      {odometer_once_css("ct_", 59.52)}
       {REDUCED_MOTION_CSS}
     </style>
   </defs>
@@ -1408,7 +1374,7 @@ def build_space_shooter_contrib(m: dict) -> str:
 # 09. 6 FLAGSHIP PROJECT CARDS (14s Staggered Greenara Skeleton -> Live Settle)
 # ---------------------------------------------------------------------------
 def build_project_card(idx: int, title: str, subtitle: str, desc1: str, desc2: str, tags: list[str], accent: str, badge: str, icon_kind: str) -> str:
-    phase = 6.8 + idx * 0.22
+    reveal_s = 5.95 + idx * 0.18
     tag_svg = []
     tx = 24
     for tg in tags:
@@ -1440,7 +1406,7 @@ def build_project_card(idx: int, title: str, subtitle: str, desc1: str, desc2: s
       .desc {{ font-family: {SANS}; font-size: 13px; fill: {TXT_SEC}; }}
       .tag {{ font-family: {MONO}; font-size: 10.5px; fill: {TXT_SEC}; }}
       .pill {{ font-family: {MONO}; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; fill: {accent}; }}
-      {skel_cycle_css(phase)}
+      {skel_once_css(reveal_s)}
       {REDUCED_MOTION_CSS}
     </style>
   </defs>
@@ -1505,18 +1471,14 @@ def build_cta_button(idx: int, label: str, handle: str, accent: str, kind: str) 
 # 11. TERMINAL FOOTER & DUAL EXECUTIVE ACTION CARDS
 # ---------------------------------------------------------------------------
 def build_git_push_footer(m: dict) -> str:
-    phase = 8.4
+    reveal_s = 7.05
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="122" viewBox="0 0 1200 122" role="img" aria-label="git push origin main — Everything up-to-date">
   <defs>
     <style>
       .mono {{ font-family: {MONO}; font-size: 13px; }}
       .xs {{ font-family: {SANS}; font-size: 12px; fill: {TXT_MUT}; }}
-      @keyframes fillCycle {{
-        0%, 10% {{ transform: scaleX(0); }}
-        19%, 93% {{ transform: scaleX(1); }}
-        100% {{ transform: scaleX(0); }}
-      }}
-      .bar {{ transform-origin: 34px 62px; animation: fillCycle {CYCLE_S}s {EASE_SPRING} {phase:.2f}s infinite both; }}
+      @keyframes fillBar {{ 0% {{ transform: scaleX(0); }} 100% {{ transform: scaleX(1); }} }}
+      .bar {{ transform-origin: 34px 62px; animation: fillBar 720ms {EASE_SPRING} {reveal_s:.2f}s 1 both; }}
       {REDUCED_MOTION_CSS}
     </style>
   </defs>
@@ -1538,13 +1500,13 @@ def build_git_push_footer(m: dict) -> str:
 
 
 def build_footer_profile_views_btn(m: dict) -> str:
-    phase = 8.6
+    reveal_s = 7.20
     md_def, md_el = svg_glass_medallion(
         "fv", 44, 45, 22, CYN_MD,
         f'<path d="M 32 45 Q 44 34 56 45 Q 44 56 32 45 Z" fill="none" stroke="{CYN_HI}" stroke-width="1.8" stroke-linejoin="round"/>'
         f'<circle cx="44" cy="45" r="3.6" fill="{CYN_HI}"/>'
     )
-    sp = svg_mini_spark_bars(368, 59, [24, 52, 40, 86, 68], CYN_MD, phase)
+    sp = svg_mini_spark_bars(368, 59, [24, 52, 40, 86, 68], CYN_MD, reveal_s)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="584" height="90" viewBox="0 0 584 90" role="img" aria-label="Profile Telemetry — MohammedJabir18">
   <defs>
     {md_def}
@@ -1552,9 +1514,9 @@ def build_footer_profile_views_btn(m: dict) -> str:
       .t {{ font-family: {SANS}; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; fill: {TXT_PRI}; }}
       .s {{ font-family: {SANS}; font-size: 12.5px; font-variant-numeric: tabular-nums; fill: {TXT_MUT}; }}
       .pill {{ font-family: {MONO}; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; fill: {RED_HI}; }}
-      @keyframes sparkCycle {{ 0%, 10% {{ transform: scaleY(0); }} 18%, 93% {{ transform: scaleY(1); }} 100% {{ transform: scaleY(0); }} }}
+      @keyframes sparkUp {{ 0% {{ transform: scaleY(0); }} 100% {{ transform: scaleY(1); }} }}
       @keyframes beaconRing {{ 0% {{ transform: scale(1); opacity: 0.58; }} 75%, 100% {{ transform: scale(2.15); opacity: 0; }} }}
-      .spark-rise {{ animation: sparkCycle {CYCLE_S}s {EASE_SPRING} infinite both; }}
+      .spark-rise {{ animation: sparkUp 520ms {EASE_SPRING} 1 both; }}
       .beacon {{ transform-box: fill-box; transform-origin: center; animation: beaconRing 2.4s {EASE_OUT} infinite; }}
       {REDUCED_MOTION_CSS}
     </style>

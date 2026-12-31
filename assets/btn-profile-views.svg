@@ -5,9 +5,9 @@
       .t { font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; fill: #FAFAFA; }
       .s { font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 12.5px; font-variant-numeric: tabular-nums; fill: #71717A; }
       .pill { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; fill: #FB7185; }
-      @keyframes sparkCycle { 0%, 10% { transform: scaleY(0); } 18%, 93% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+      @keyframes sparkUp { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
       @keyframes beaconRing { 0% { transform: scale(1); opacity: 0.58; } 75%, 100% { transform: scale(2.15); opacity: 0; } }
-      .spark-rise { animation: sparkCycle 14.0s cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
+      .spark-rise { animation: sparkUp 520ms cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
       .beacon { transform-box: fill-box; transform-origin: center; animation: beaconRing 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
       @media (prefers-reduced-motion: reduce) { .skel-layer { display: none !important; } .live-layer { opacity: 1 !important; transform: none !important; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }
     </style>
@@ -17,7 +17,7 @@
   <circle cx="44.0" cy="45.0" r="22.0" fill="url(#gmPool_fv)" stroke="url(#gmRim_fv)" stroke-width="1.1"/><path d="M 32 45 Q 44 34 56 45 Q 44 56 32 45 Z" fill="none" stroke="#7DD3FC" stroke-width="1.8" stroke-linejoin="round"/><circle cx="44" cy="45" r="3.6" fill="#7DD3FC"/>
   <text x="82" y="41" class="t">Profile Views &amp; Telemetry</text>
   <text x="82" y="61" class="s">795 contributions · 13 repos · 34d streak</text>
-  <g class="spark-rise" style="transform-origin:371.0px 59.0px;animation-delay:8.600s"><rect x="368.0" y="51.2" width="5.5" height="7.8" rx="2.75" fill="#2B2B33"/></g><g class="spark-rise" style="transform-origin:380.0px 59.0px;animation-delay:8.655s"><rect x="377.0" y="42.1" width="5.5" height="16.9" rx="2.75" fill="#2B2B33"/></g><g class="spark-rise" style="transform-origin:389.0px 59.0px;animation-delay:8.710s"><rect x="386.0" y="46.0" width="5.5" height="13.0" rx="2.75" fill="#2B2B33"/></g><g class="spark-rise" style="transform-origin:398.0px 59.0px;animation-delay:8.765s"><rect x="395.0" y="31.0" width="5.5" height="28.0" rx="2.75" fill="#38BDF8"/></g><g class="spark-rise" style="transform-origin:407.0px 59.0px;animation-delay:8.820s"><rect x="404.0" y="36.9" width="5.5" height="22.1" rx="2.75" fill="#2B2B33"/></g>
+  <g class="spark-rise" style="transform-origin:371.0px 59.0px;animation-delay:7.200s"><rect x="368.0" y="51.2" width="5.5" height="7.8" rx="2.75" fill="#2B2B33"/></g><g class="spark-rise" style="transform-origin:380.0px 59.0px;animation-delay:7.255s"><rect x="377.0" y="42.1" width="5.5" height="16.9" rx="2.75" fill="#2B2B33"/></g><g class="spark-rise" style="transform-origin:389.0px 59.0px;animation-delay:7.310s"><rect x="386.0" y="46.0" width="5.5" height="13.0" rx="2.75" fill="#2B2B33"/></g><g class="spark-rise" style="transform-origin:398.0px 59.0px;animation-delay:7.365s"><rect x="395.0" y="31.0" width="5.5" height="28.0" rx="2.75" fill="#38BDF8"/></g><g class="spark-rise" style="transform-origin:407.0px 59.0px;animation-delay:7.420s"><rect x="404.0" y="36.9" width="5.5" height="22.1" rx="2.75" fill="#2B2B33"/></g>
   <rect x="440" y="28" width="124" height="34" rx="17" fill="#18181B" stroke="#242429" stroke-width="1"/>
   <circle cx="458" cy="45" r="3.8" fill="none" stroke="#F43F5E" stroke-width="1.3" class="beacon"/>
   <circle cx="458" cy="45" r="3.4" fill="#F43F5E"/>
