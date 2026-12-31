@@ -1,7 +1,7 @@
 <!-- 01. Editorial Monochrome Studio Portrait Hero + Infinite Scrolling Marquee -->
 <div align="center">
   <a href="https://mohammedjabir.me">
-    <img src="assets/hero-editorial-portrait.svg" alt="Mohammed Jabir — AI-Native Builder & Workflow Automation Specialist" width="100%" />
+    <img src="assets/hero-editorial-portrait.svg" alt="Mohammed Jabir — AI-Native Systems Builder & Automation Architect" width="100%" />
   </a>
 </div>
 

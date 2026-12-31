@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="318" viewBox="0 0 1200 318" role="img" aria-label="Contribution Arcade — Minimal Space Shooter">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="318" viewBox="0 0 1200 318" role="img" aria-label="Contribution Arcade — Live Space Shooter">
   <defs>
     <style>
       .mono-xs { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace; font-size: 11px; letter-spacing: 0.10em; }
@@ -12,7 +12,7 @@
   <rect width="1200" height="318" rx="20" fill="#111114"/>
   <rect x="0.5" y="0.5" width="1199" height="317" rx="19.5" fill="none" stroke="#242429" stroke-width="1"/>
   <text x="34" y="34" class="mono-xs" fill="#FAFAFA" font-weight="600">CONTRIBUTION ARCADE</text>
-  <text x="1164" y="34" text-anchor="end" class="mono-xs" fill="#71717A">53 WEEKS · REAL COMMITS</text>
+  <text x="1164" y="34" text-anchor="end" class="mono-xs" fill="#71717A">53 WEEKS · LIVE COMMITS (802)</text>
   <line x1="30" y1="50" x2="1170" y2="50" stroke="#1D1D22" stroke-width="1"/>
   <text x="32" y="102" class="mono-xs" fill="#71717A">MON</text>
   <text x="32" y="142" class="mono-xs" fill="#71717A">WED</text>
@@ -28,6 +28,6 @@
   </g>
   <line x1="30" y1="268" x2="1170" y2="268" stroke="#1D1D22" stroke-width="1"/>
   <text x="32" y="293" class="mono-xs" fill="#71717A">GITHUB GRAPHQL · 6 PEAK TARGETS</text>
-  <text x="980" y="294" text-anchor="end" class="score sc-0">SCORE 027</text><text x="980" y="294" text-anchor="end" class="score sc-1">SCORE 145</text><text x="980" y="294" text-anchor="end" class="score sc-2">SCORE 289</text><text x="980" y="294" text-anchor="end" class="score sc-3">SCORE 462</text><text x="980" y="294" text-anchor="end" class="score sc-4">SCORE 644</text><text x="980" y="294" text-anchor="end" class="score sc-5">SCORE 795</text>
+  <text x="980" y="294" text-anchor="end" class="score sc-0">SCORE 032</text><text x="980" y="294" text-anchor="end" class="score sc-1">SCORE 144</text><text x="980" y="294" text-anchor="end" class="score sc-2">SCORE 289</text><text x="980" y="294" text-anchor="end" class="score sc-3">SCORE 465</text><text x="980" y="294" text-anchor="end" class="score sc-4">SCORE 650</text><text x="980" y="294" text-anchor="end" class="score sc-5">SCORE 802</text>
   <text x="1002" y="293" class="mono-xs" fill="#71717A">LESS</text><rect x="1042" y="283" width="11" height="11" rx="2.5" fill="#18181D"/><rect x="1058" y="283" width="11" height="11" rx="2.5" fill="#166534"/><rect x="1074" y="283" width="11" height="11" rx="2.5" fill="#22C55E"/><rect x="1090" y="283" width="11" height="11" rx="2.5" fill="#F43F5E"/><rect x="1106" y="283" width="11" height="11" rx="2.5" fill="#FB7185"/><text x="1130" y="293" class="mono-xs" fill="#A1A1AA">MORE</text>
 </svg>
