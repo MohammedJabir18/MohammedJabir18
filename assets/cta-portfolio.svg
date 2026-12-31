@@ -1,42 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="284" height="68" viewBox="0 0 284 68" role="img" aria-label="Portfolio">
+<svg xmlns="http://www.w3.org/2000/svg" width="284" height="72" viewBox="0 0 284 72" role="img" aria-label="Portfolio">
   <defs>
-    <linearGradient id="bShim0" x1="-60%" y1="0%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#F43F5E" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#F43F5E" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#F43F5E" stop-opacity="0"/>
-      <animate attributeName="x1" values="-60%;150%" dur="4.2s" repeatCount="indefinite"/>
-      <animate attributeName="x2" values="0%;210%" dur="4.2s" repeatCount="indefinite"/>
-    </linearGradient>
-    <clipPath id="bc0"><rect width="284" height="68" rx="12"/></clipPath>
     <style>
-      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 16px; font-weight: 700; fill: #F8FAFC; }
-      .sub { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; fill: #94A3B8; }
-      @keyframes cyc { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-      @keyframes nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -2px); } }
-      @keyframes btnOrbit { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
-      @keyframes btnLoad { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0px); } }
-      .s1 { animation: cyc 2.0s ease-in-out 0.0s infinite; }
-      .s2 { animation: cyc 2.0s ease-in-out 0.5s infinite; }
-      .s3 { animation: cyc 2.0s ease-in-out 1.0s infinite; }
-      .s4 { animation: cyc 2.0s ease-in-out 1.5s infinite; }
-      .arr { animation: nudge 2.2s ease-in-out infinite; }
-      .borb { stroke-dasharray: 0.20 0.80; animation: btnOrbit 4.6s linear infinite; }
-      .bload { animation: btnLoad 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.00s both; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 14.5px; font-weight: 600; fill: #FAFAFA; }
+      .sub { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace; font-size: 11px; fill: #71717A; }
+      @keyframes btnIn { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0px); } }
+      .bin { animation: btnIn 0.52s cubic-bezier(0.22, 0.8, 0.2, 1) 0.00s both; }
     </style>
   </defs>
-  <g class="bload">
-  <g clip-path="url(#bc0)">
-    <rect width="284" height="68" fill="#0D1117"/>
-    <rect width="284" height="68" fill="url(#bShim0)"/>
-  </g>
-  <rect x="0.75" y="0.75" width="282.5" height="66.5" rx="11.5" fill="none" stroke="#1C222D" stroke-width="1.2"/>
-  <rect pathLength="1" x="0.75" y="0.75" width="282.5" height="66.5" rx="11.5" fill="none" stroke="#F43F5E" stroke-width="1.7" stroke-opacity="0.78" class="borb"/>
-  <rect x="18" y="18" width="12" height="12" rx="2.5" fill="#F43F5E" class="s1"/>
-  <rect x="33" y="18" width="12" height="12" rx="2.5" fill="#F43F5E" class="s2"/>
-  <rect x="33" y="33" width="12" height="12" rx="2.5" fill="#F43F5E" class="s3"/>
-  <rect x="18" y="33" width="12" height="12" rx="2.5" fill="#F43F5E" class="s4"/>
-  <text x="60" y="32" class="lbl">Portfolio</text>
-  <text x="60" y="50" class="sub">mohammedjabir.me</text>
-  <g class="arr"><text x="256" y="40" text-anchor="end" font-family="monospace" font-size="18" fill="#F43F5E">↗</text></g>
+  <g class="bin">
+    <rect width="284" height="72" rx="16" fill="#111114"/>
+    <rect x="0.5" y="0.5" width="283" height="71" rx="15.5" fill="none" stroke="#242429" stroke-width="1"/>
+    <rect x="18" y="18" width="36" height="36" rx="10" fill="#F43F5E" fill-opacity="0.12" stroke="#F43F5E" stroke-opacity="0.22" stroke-width="1"/>
+    <circle cx="36" cy="36" r="7.5" fill="none" stroke="#F43F5E" stroke-width="1.7"/><ellipse cx="36" cy="36" rx="3.4" ry="7.5" fill="none" stroke="#F43F5E" stroke-width="1.4"/><line x1="28.5" y1="36" x2="43.5" y2="36" stroke="#F43F5E" stroke-width="1.4"/>
+    <text x="66" y="33" class="lbl">Portfolio</text>
+    <text x="66" y="50" class="sub">mohammedjabir.me</text>
+    <circle cx="254" cy="36" r="12" fill="#18181B" stroke="#242429" stroke-width="1"/>
+    <text x="254" y="40" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="12" fill="#A1A1AA">↗</text>
   </g>
 </svg>
