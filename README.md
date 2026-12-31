@@ -1,7 +1,7 @@
 <div align="center">
 
-<!-- Header Banner (Capsule Render — Dynamic Noir Precision SVG) -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:07090F,55:0F172A,100:0284C7&height=210&section=header&text=Mohammed%20Jabir&fontSize=46&fontColor=F8FAFC&fontAlignY=38&desc=AI-Native%20Builder%20%7C%20Workflow%20Automation%20Specialist&descSize=17&descColor=38BDF8&descAlignY=62&animation=fadeIn" alt="Mohammed Jabir — AI-Native Builder | Workflow Automation Specialist" width="100%" />
+<!-- Bespoke MeiGen-Inspired Editorial Hero Banner -->
+<img src="assets/hero-banner.png" alt="Mohammed Jabir — AI-Native Builder & Workflow Automation Specialist" width="100%" />
 
 <!-- Dynamic Typing Subtitle (Readme Typing SVG) -->
 <a href="https://mohammedjabir.me">
@@ -93,6 +93,7 @@ I help businesses turn manual workflows and product ideas into **live, deployed 
 ![Profile Views](https://komarev.com/ghpvc/?username=MohammedJabir18&label=PROFILE%20VIEWS&color=0284C7&style=flat-square)
 [![Buy Me a Coffee](https://img.shields.io/badge/Support_OSS-Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mohammedjabir)
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0284C7,45:0F172A,100:07090F&height=95&section=footer" alt="Footer" width="100%" />
+<br />
+<sub><a href="https://mohammedjabir.me">mohammedjabir.me</a> · Open to Immediate UAE Relocation / Remote · On-Ground Dubai Post-Eid Mar 2027</sub>
 
 </div>
