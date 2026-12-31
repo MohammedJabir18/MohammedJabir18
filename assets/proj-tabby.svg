@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="584" height="186" viewBox="0 0 584 186" role="img" aria-label="tabby-mcp-server">
   <defs>
     <clipPath id="pc3"><rect width="584" height="186" rx="18"/></clipPath>
-    <linearGradient id="bootShim_pj3" x1="0%" y1="0%" x2="100%" y2="28%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.06"/><stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.08"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="skG_pj3" x1="0%" y1="0%" x2="100%" y2="25%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="46%" stop-color="#FFFFFF" stop-opacity="0.06"/><stop offset="54%" stop-color="#FFFFFF" stop-opacity="0.09"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
     <radialGradient id="gmPool_pj3" cx="64%" cy="72%" r="75%"><stop offset="0%" stop-color="#22C55E" stop-opacity="0.30"/><stop offset="60%" stop-color="#22C55E" stop-opacity="0.11"/><stop offset="100%" stop-color="#27272A" stop-opacity="0.45"/></radialGradient><linearGradient id="gmRim_pj3" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/><stop offset="45%" stop-color="#22C55E" stop-opacity="0.20"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/></linearGradient>
     <style>
       .title { font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 16.5px; font-weight: 600; letter-spacing: -0.015em; fill: #FAFAFA; }
@@ -9,31 +9,57 @@
       .desc { font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 13px; fill: #A1A1AA; }
       .tag { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace; font-size: 10.5px; fill: #A1A1AA; }
       .pill { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; fill: #22C55E; }
-      @keyframes stageUp { 0% { opacity: 0; transform: translateY(14px) scale(0.994); } 100% { opacity: 1; transform: translateY(0px) scale(1); } }
-      @keyframes bootSweep { 0% { transform: translateX(-100%); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(150%); opacity: 0; } }
-      .cin { transform-box: fill-box; transform-origin: center; animation: stageUp 320ms cubic-bezier(0.22, 1, 0.36, 1) 0.165s both; }
-      .b-shim { animation: bootSweep 720ms cubic-bezier(0.23, 1, 0.32, 1) 0.165s both; }
-      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+      
+      @keyframes skelVis {
+        0%, 8.5% { opacity: 1; }
+        12.5%, 94% { opacity: 0; }
+        98.5%, 100% { opacity: 1; }
+      }
+      @keyframes skelGloss {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(130%); }
+      }
+      @keyframes liveVis {
+        0%, 9% { opacity: 0; transform: translateY(11px) scale(0.995); }
+        14.5%, 92.5% { opacity: 1; transform: translateY(0px) scale(1); }
+        97%, 100% { opacity: 0; transform: translateY(4px) scale(0.998); }
+      }
+      .skel-layer { animation: skelVis 14.0s cubic-bezier(0.23, 1, 0.32, 1) 7.46s infinite both; }
+      .skel-gloss { animation: skelGloss 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .live-layer { transform-box: fill-box; transform-origin: center; animation: liveVis 14.0s cubic-bezier(0.22, 1, 0.36, 1) 7.46s infinite both; }
+    
+      @media (prefers-reduced-motion: reduce) { .skel-layer { display: none !important; } .live-layer { opacity: 1 !important; transform: none !important; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }
     </style>
   </defs>
 
-  <g class="cin" clip-path="url(#pc3)">
+  <g clip-path="url(#pc3)">
     <rect width="584" height="186" fill="#111114"/>
-    <rect width="340" height="186" fill="url(#bootShim_pj3)" class="b-shim"/>
-    <circle cx="42.0" cy="40.0" r="19.0" fill="url(#gmPool_pj3)" stroke="url(#gmRim_pj3)" stroke-width="1.1"/><path d="M 38 35 L 38 39 M 46 35 L 46 39 M 36 39 L 48 39 L 48 42 A 6 6 0 0 1 36 42 Z M 42 48 L 42 45" fill="none" stroke="#22C55E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="74" y="38" class="title">tabby-mcp-server</text>
-    <text x="74" y="55" class="sub">MohammedJabir18/tabby-mcp-server</text>
 
-    <rect x="466" y="24" width="94" height="24" rx="12" fill="#22C55E" fill-opacity="0.12"/>
-    <text x="513" y="39.5" text-anchor="middle" class="pill">UAE FINTECH</text>
+    <g class="skel-layer">
+      <circle cx="42" cy="40" r="19" fill="#1A1A20"/>
+      <rect x="74" y="25" width="210" height="15" rx="6" fill="#1A1A20"/>
+      <rect x="74" y="46" width="160" height="10" rx="4" fill="#1A1A20"/>
+      <rect x="466" y="24" width="94" height="24" rx="12" fill="#1A1A20"/>
+      <rect x="24" y="80" width="480" height="12" rx="5" fill="#1A1A20"/>
+      <rect x="24" y="100" width="410" height="12" rx="5" fill="#1A1A20"/>
+      <rect x="24" y="138" width="90" height="24" rx="7" fill="#1A1A20"/>
+      <rect x="122" y="138" width="90" height="24" rx="7" fill="#1A1A20"/>
+      <rect x="220" y="138" width="90" height="24" rx="7" fill="#1A1A20"/>
+      <rect width="340" height="186" fill="url(#skG_pj3)" class="skel-gloss"/>
+    </g>
 
-    <text x="24" y="92" class="desc">Open-source zero-dependency MCP server for UAE/GCC Tabby BNPL</text>
-    <text x="24" y="112" class="desc">4-installment plans (AED, SAR, KWD, BHD, USD) with offline sandbox.</text>
-
-    <rect x="24" y="138" width="39" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="43.4" y="153.5" text-anchor="middle" class="tag">mcp</text><rect x="70.7" y="138" width="94" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="117.7" y="153.5" text-anchor="middle" class="tag">uae-fintech</text><rect x="172.60000000000002" y="138" width="87" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="216.1" y="153.5" text-anchor="middle" class="tag">typescript</text><rect x="267.6" y="138" width="39" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="287.0" y="153.5" text-anchor="middle" class="tag">mit</text>
-
-    <circle cx="546" cy="150" r="14" fill="#18181B" stroke="#242429" stroke-width="1"/>
-    <text x="546" y="154.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="13" fill="#FAFAFA">↗</text>
+    <g class="live-layer">
+      <circle cx="42.0" cy="40.0" r="19.0" fill="url(#gmPool_pj3)" stroke="url(#gmRim_pj3)" stroke-width="1.1"/><path d="M 38 35 L 38 39 M 46 35 L 46 39 M 36 39 L 48 39 L 48 42 A 6 6 0 0 1 36 42 Z M 42 48 L 42 45" fill="none" stroke="#22C55E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="74" y="38" class="title">tabby-mcp-server</text>
+      <text x="74" y="55" class="sub">MohammedJabir18/tabby-mcp-server</text>
+      <rect x="466" y="24" width="94" height="24" rx="12" fill="#22C55E" fill-opacity="0.12"/>
+      <text x="513" y="39.5" text-anchor="middle" class="pill">UAE FINTECH</text>
+      <text x="24" y="92" class="desc">Open-source zero-dependency MCP server for UAE/GCC Tabby BNPL</text>
+      <text x="24" y="112" class="desc">4-installment plans (AED, SAR, KWD, BHD, USD) with offline sandbox.</text>
+      <rect x="24" y="138" width="39" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="43.4" y="153.5" text-anchor="middle" class="tag">mcp</text><rect x="70.7" y="138" width="94" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="117.7" y="153.5" text-anchor="middle" class="tag">uae-fintech</text><rect x="172.60000000000002" y="138" width="87" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="216.1" y="153.5" text-anchor="middle" class="tag">typescript</text><rect x="267.6" y="138" width="39" height="24" rx="7" fill="#18181B" stroke="#1D1D22" stroke-width="1"/><text x="287.0" y="153.5" text-anchor="middle" class="tag">mit</text>
+      <circle cx="546" cy="150" r="14" fill="#18181B" stroke="#242429" stroke-width="1"/>
+      <text x="546" y="154.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="13" fill="#FAFAFA">↗</text>
+    </g>
   </g>
   <rect x="0.5" y="0.5" width="583" height="185" rx="17.5" fill="none" stroke="#242429" stroke-width="1"/>
 </svg>

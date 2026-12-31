@@ -21,9 +21,16 @@
 
 <br />
 
-<!-- 04. Powers · Tech Stack (Iridescent Red/Green/Cyan Border + Smooth Loading Bars) -->
+<!-- 04. Powers · Production Tech Stack (Greenara 20-Segment Capsule Telemetry) -->
 <div align="center">
-  <img src="assets/powers-tech-stack.svg" alt="Powers — Mohammed Jabir Tech Stack & Automation Depth" width="100%" />
+  <img src="assets/powers-tech-stack.svg" alt="Powers — Mohammed Jabir Production Tech Stack" width="100%" />
+</div>
+
+<br />
+
+<!-- 04B. Languages · 3D Sculpted Breakdown (Ported from Greenara Portfolio3DPieChart) -->
+<div align="center">
+  <img src="assets/languages-3d-pie.svg" alt="Languages — 3D Sculpted Breakdown Pie Chart" width="100%" />
 </div>
 
 <br />
