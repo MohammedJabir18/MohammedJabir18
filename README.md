@@ -1,7 +1,7 @@
 <div align="center">
 
 <!-- Header Banner (Capsule Render — Dynamic Noir Precision SVG) -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:07090F,55:0F172A,100:0284C7&height=210&section=header&text=Mohammed%20Jabir&fontSize=46&fontColor=F8FAFC&fontAlignY=38&desc=AI-Native%20Builder%20%26%20Workflow%20Automation%20Specialist&descSize=17&descColor=38BDF8&descAlignY=62&animation=fadeIn" alt="Mohammed Jabir — AI-Native Builder & Workflow Automation Specialist" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:07090F,55:0F172A,100:0284C7&height=210&section=header&text=Mohammed%20Jabir&fontSize=46&fontColor=F8FAFC&fontAlignY=38&desc=AI-Native%20Builder%20%7C%20Workflow%20Automation%20Specialist&descSize=17&descColor=38BDF8&descAlignY=62&animation=fadeIn" alt="Mohammed Jabir — AI-Native Builder | Workflow Automation Specialist" width="100%" />
 
 <!-- Dynamic Typing Subtitle (Readme Typing SVG) -->
 <a href="https://mohammedjabir.me">
