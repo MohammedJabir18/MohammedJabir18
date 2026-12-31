@@ -14,14 +14,17 @@
       @keyframes cyc { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
       @keyframes nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -2px); } }
       @keyframes btnOrbit { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+      @keyframes btnLoad { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0px); } }
       .s1 { animation: cyc 2.0s ease-in-out 0.0s infinite; }
       .s2 { animation: cyc 2.0s ease-in-out 0.5s infinite; }
       .s3 { animation: cyc 2.0s ease-in-out 1.0s infinite; }
       .s4 { animation: cyc 2.0s ease-in-out 1.5s infinite; }
       .arr { animation: nudge 2.2s ease-in-out infinite; }
       .borb { stroke-dasharray: 0.20 0.80; animation: btnOrbit 5.8s linear infinite; }
+      .bload { animation: btnLoad 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both; }
     </style>
   </defs>
+  <g class="bload">
   <g clip-path="url(#bc2)">
     <rect width="284" height="68" fill="#0D1117"/>
     <rect width="284" height="68" fill="url(#bShim2)"/>
@@ -35,4 +38,5 @@
   <text x="60" y="32" class="lbl">X / Twitter</text>
   <text x="60" y="50" class="sub">@mohammedjabir__</text>
   <g class="arr"><text x="256" y="40" text-anchor="end" font-family="monospace" font-size="18" fill="#39D353">↗</text></g>
+  </g>
 </svg>

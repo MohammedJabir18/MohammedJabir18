@@ -17,11 +17,14 @@
       @keyframes liveDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
       @keyframes nudge { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(3px, -3px); } }
       @keyframes edgeOrbit { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+      @keyframes cardLoad { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0px); } }
       .ld { animation: liveDot 2.2s ease-in-out infinite; }
       .arr { animation: nudge 2.4s ease-in-out infinite; }
       .orbit { stroke-dasharray: 0.16 0.84; animation: edgeOrbit 6.7s linear infinite; }
+      .cload { animation: cardLoad 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.00s both; }
     </style>
   </defs>
+  <g class="cload">
   <g clip-path="url(#cc0)">
     <rect width="584" height="182" fill="#0D1117"/>
     <rect width="584" height="182" fill="url(#cShim0)"/>
@@ -41,4 +44,5 @@
 
   <rect x="24" y="138" width="97" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="72.6" y="153" text-anchor="middle" class="tag">live-client</text><rect x="129.2" y="138" width="83" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="170.6" y="153" text-anchor="middle" class="tag">abu-dhabi</text><rect x="220.0" y="138" width="68" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="254.2" y="153" text-anchor="middle" class="tag">next.js</text><rect x="296.4" y="138" width="90" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="341.4" y="153" text-anchor="middle" class="tag">cloudflare</text>
   <g class="arr"><text x="554" y="154" text-anchor="end" class="arrow">↗</text></g>
+  </g>
 </svg>

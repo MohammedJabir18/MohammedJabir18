@@ -17,11 +17,14 @@
       @keyframes liveDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
       @keyframes nudge { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(3px, -3px); } }
       @keyframes edgeOrbit { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+      @keyframes cardLoad { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0px); } }
       .ld { animation: liveDot 2.2s ease-in-out infinite; }
       .arr { animation: nudge 2.4s ease-in-out infinite; }
       .orbit { stroke-dasharray: 0.16 0.84; animation: edgeOrbit 8.5s linear infinite; }
+      .cload { animation: cardLoad 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both; }
     </style>
   </defs>
+  <g class="cload">
   <g clip-path="url(#cc3)">
     <rect width="584" height="182" fill="#0D1117"/>
     <rect width="584" height="182" fill="url(#cShim3)"/>
@@ -41,4 +44,5 @@
 
   <rect x="24" y="138" width="40" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="43.8" y="153" text-anchor="middle" class="tag">gcc</text><rect x="71.6" y="138" width="90" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="116.6" y="153" text-anchor="middle" class="tag">arabic-rtl</text><rect x="169.6" y="138" width="90" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="214.6" y="153" text-anchor="middle" class="tag">cloudflare</text><rect x="267.6" y="138" width="97" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="316.2" y="153" text-anchor="middle" class="tag">open-source</text>
   <g class="arr"><text x="554" y="154" text-anchor="end" class="arrow">↗</text></g>
+  </g>
 </svg>

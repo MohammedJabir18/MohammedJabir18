@@ -21,8 +21,18 @@
         0%, 100% { opacity: 1; }
         50% { opacity: 0.45; }
       }
+      @keyframes rowEnter {
+        0% { opacity: 0; transform: translateX(-14px); }
+        100% { opacity: 1; transform: translateX(0px); }
+      }
+      @keyframes lineGrow {
+        0% { stroke-dashoffset: 1; }
+        100% { stroke-dashoffset: 0; }
+      }
+      .row-hi { animation: rowEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
       .row-bg { fill-opacity: 0; animation: rowSpotlight 6.6s ease-in-out infinite; }
       .dot-pulse { animation: dotPulse 2.4s ease-in-out infinite; }
+      .line-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lineGrow 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards; }
     </style>
   </defs>
 
@@ -38,8 +48,8 @@
   <text x="34" y="72" class="mono" fill="#64748B">$ git log --graph --oneline --decorate</text>
   <rect x="330" y="61" width="7" height="13" rx="1" fill="#38BDF8" class="dot-pulse"/>
 
-  <!-- Vertical Branch Path + SMIL Traveling Signal Packet -->
-  <path id="gitTrack" d="M 48 98 L 48 258" stroke="url(#branchLine)" stroke-width="2.2" fill="none"/>
+  <!-- Vertical Branch Path (Smooth Draw-In) + SMIL Traveling Signal Packet -->
+  <path id="gitTrack" pathLength="1" d="M 48 98 L 48 258" stroke="url(#branchLine)" stroke-width="2.2" fill="none" class="line-draw"/>
   <circle r="3.8" fill="#FFFFFF" filter="url(#orbG)">
     <animateMotion dur="6.6s" repeatCount="indefinite"><mpath href="#gitTrack"/></animateMotion>
   </circle>

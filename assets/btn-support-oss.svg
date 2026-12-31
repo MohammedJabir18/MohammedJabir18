@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="92" viewBox="0 0 584 92" role="img" aria-label="Support Open Source — Buy Me a Coffee">
+  <defs>
+    <linearGradient id="soGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#39D353"/>
+      <stop offset="55%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="soShim" x1="-50%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#39D353" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#39D353" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#39D353" stop-opacity="0"/>
+      <animate attributeName="x1" values="-50%;150%" dur="5.6s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;200%" dur="5.6s" repeatCount="indefinite"/>
+    </linearGradient>
+    <clipPath id="soClip"><rect width="584" height="92" rx="14"/></clipPath>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 16.5px; font-weight: 700; fill: #F8FAFC; }
+      .s { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; fill: #94A3B8; }
+      .pill { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: #07090D; }
+      @keyframes steam { 0% { transform: translateY(3px); opacity: 0; } 50% { opacity: 0.95; } 100% { transform: translateY(-6px); opacity: 0; } }
+      @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+      @keyframes orbit { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+      @keyframes nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -2px); } }
+      @keyframes enterUp { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0px); } }
+      .st1 { animation: steam 2.2s ease-in-out 0.0s infinite; }
+      .st2 { animation: steam 2.2s ease-in-out 0.7s infinite; }
+      .st3 { animation: steam 2.2s ease-in-out 1.4s infinite; }
+      .hb { transform-box: fill-box; transform-origin: center; animation: heartBeat 1.5s ease-in-out infinite; }
+      .orb { stroke-dasharray: 0.18 0.82; animation: orbit 6.6s linear infinite; }
+      .arr { animation: nudge 2.2s ease-in-out infinite; }
+      .boot { animation: enterUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
+    </style>
+  </defs>
+  <g class="boot">
+    <g clip-path="url(#soClip)">
+      <rect width="584" height="92" fill="#0D1117"/>
+      <rect width="584" height="92" fill="url(#soShim)"/>
+    </g>
+    <rect x="0.75" y="0.75" width="582.5" height="90.5" rx="13.5" fill="none" stroke="#1C222D" stroke-width="1.2"/>
+    <rect pathLength="1" x="0.75" y="0.75" width="582.5" height="90.5" rx="13.5" fill="none" stroke="url(#soGrad)" stroke-width="1.9" stroke-opacity="0.88" class="orb"/>
+
+    <!-- Left Animated Steaming Pixel-Coffee Cup -->
+    <rect x="18" y="18" width="56" height="56" rx="12" fill="#0A1410" stroke="#183424" stroke-width="1.2"/>
+    <path d="M 38 34 Q 36 29 39 25" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" class="st1"/>
+    <path d="M 45 33 Q 43 28 46 23" fill="none" stroke="#39D353" stroke-width="1.8" stroke-linecap="round" class="st2"/>
+    <path d="M 52 34 Q 50 29 53 25" fill="none" stroke="#FB7185" stroke-width="1.8" stroke-linecap="round" class="st3"/>
+    <path d="M 33 38 L 55 38 L 52 60 Q 51.5 63 48 63 L 40 63 Q 36.5 63 36 60 Z" fill="#132219" stroke="#39D353" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 55 42 C 62 42, 62 54, 53.5 54" fill="none" stroke="#39D353" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="41.5" y="47" width="5" height="5" rx="1" fill="#F43F5E" class="hb"/>
+
+    <!-- Title & Subtitle -->
+    <text x="90" y="39" class="t">Support Open Source</text>
+    <text x="90" y="61" class="s">buymeacoffee.com/mohammedjabir · fuel UAE/OSS</text>
+
+    <!-- Right Glowing Action Pill -->
+    <rect x="424" y="29" width="140" height="34" rx="17" fill="#39D353"/>
+    <text x="486" y="50" text-anchor="middle" class="pill">BUY A COFFEE</text>
+    <g class="arr"><text x="550" y="51" text-anchor="end" font-family="monospace" font-size="14" font-weight="900" fill="#07090D">↗</text></g>
+  </g>
+</svg>

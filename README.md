@@ -21,6 +21,13 @@
 
 <br />
 
+<!-- 04. Powers · Tech Stack (Iridescent Red/Green/Cyan Border + Smooth Loading Bars) -->
+<div align="center">
+  <img src="assets/powers-tech-stack.svg" alt="Powers — Mohammed Jabir Tech Stack & Automation Depth" width="100%" />
+</div>
+
+<br />
+
 <!-- 04. Segmented Square Stats (Log Scale) + 10x10 Core Builder Stack Matrix -->
 <div align="center">
   <img src="assets/stats-and-waffle.svg" alt="Mohammed Jabir — Stats & 10x10 Core Stack Matrix" width="100%" />
@@ -130,9 +137,26 @@
 <!-- 10. Animated `git push origin main` Terminal Footer -->
 <div align="center">
   <img src="assets/git-push-footer.svg" alt="git push origin main — Everything up-to-date" width="100%" />
-  <br /><br />
-  <img src="https://komarev.com/ghpvc/?username=MohammedJabir18&label=PROFILE%20VIEWS&color=E11D48&style=flat-square" alt="Profile Views" />
-  <a href="https://buymeacoffee.com/mohammedjabir">
-    <img src="https://img.shields.io/badge/Support_OSS-Buy_Me_a_Coffee-39D353?style=flat-square&logo=buymeacoffee&logoColor=07090D" alt="Buy Me a Coffee" />
-  </a>
+</div>
+
+<br />
+
+<!-- 11. Creative Theme-Matched Footer Action Buttons (Profile Telemetry & Support OSS) -->
+<table>
+  <tr>
+    <td width="50%" align="center" style="border:none;padding:4px;">
+      <a href="https://github.com/MohammedJabir18?tab=repositories">
+        <img src="assets/btn-profile-views.svg" alt="Live Profile Views & Telemetry — MohammedJabir18" width="100%" />
+      </a>
+    </td>
+    <td width="50%" align="center" style="border:none;padding:4px;">
+      <a href="https://buymeacoffee.com/mohammedjabir">
+        <img src="assets/btn-support-oss.svg" alt="Support Open Source — Buy Me a Coffee" width="100%" />
+      </a>
+    </td>
+  </tr>
+</table>
+
+<div align="center">
+  <img src="https://komarev.com/ghpvc/?username=MohammedJabir18&label=LIVE+VISIT+COUNTER&color=E11D48&style=flat-square" alt="Live Visit Counter" />
 </div>

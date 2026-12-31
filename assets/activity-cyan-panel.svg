@@ -26,13 +26,16 @@
       @keyframes sonar { 0% { r: 6; opacity: 0.85; } 100% { r: 22; opacity: 0; } }
       @keyframes radarSweep { 0% { transform: translateX(-80px); } 100% { transform: translateX(1154px); } }
       @keyframes traceDraw { 0% { stroke-dashoffset: 1; } 22%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+      @keyframes actLoad { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0px); } }
       .sonar1 { animation: sonar 2.4s ease-out 0s infinite; }
       .sonar2 { animation: sonar 2.4s ease-out 1.2s infinite; }
       .radar { animation: radarSweep 7s linear infinite; }
       .trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: traceDraw 8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .aload { animation: actLoad 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
     </style>
   </defs>
 
+  <g class="aload">
   <rect width="1200" height="370" rx="16" fill="#070C14"/>
   <rect width="1200" height="370" rx="16" fill="url(#cyanAura)"/>
   <rect x="0.75" y="0.75" width="1198.5" height="368.5" rx="15.5" fill="none" stroke="#16293D" stroke-width="1.2"/>
@@ -79,4 +82,5 @@
   <text x="488.7" y="193.2" text-anchor="middle" class="mono-xs" fill="#E2E8F0">Peak · Oct 28 · 64</text>
 
   <text x="74.0" y="336.0" text-anchor="middle" class="mono-xs" fill="#64748B">Oct</text><text x="424.0" y="336.0" text-anchor="middle" class="mono-xs" fill="#64748B">Nov</text><text x="786.0" y="336.0" text-anchor="middle" class="mono-xs" fill="#64748B">Dec</text>
+  </g>
 </svg>
