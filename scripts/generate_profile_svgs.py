@@ -1,22 +1,20 @@
 #!/usr/bin/env python3
 """
-Clean-room original animated SVG motion suite for MohammedJabir18 GitHub Profile README.
-Locked Color System (Matte Deep Obsidian #07090D / #0D1117):
-  - 40% Signal Red       (#F43F5E / #E11D48 / #9F1239 / #4C0519)
-  - 40% Matrix Green     (#39D353 / #26A641 / #006D32 / #0E4429)
-  - 20% Electric Cyan    (#38BDF8 / #0EA5E9 / #0284C7 / #082F49)
+Clean-room original animated SVG motion suite (v2 — Full CSS + SMIL Motion Graphics)
+for MohammedJabir18 GitHub Profile README.
 
-Generates 100% original, self-hosted, strictly XML-valid animated SVGs from live GitHub GraphQL:
-  1. assets/hero-editorial-portrait.svg  — High-contrast B&W Studio Portrait Hero + Infinite Marquee
-  2. assets/pixel-identity-hero.svg      — Dithered 14x14 Red/Green Pixel Portrait + Kinetic Wordmark
-  3. assets/about-gitlog.svg             — Animated `git log --graph` Builder Timeline
-  4. assets/stats-and-waffle.svg         — Segmented Square Stats (Log Scale) + 10x10 Stack Waffle Grid
-  5. assets/activity-cyan-panel.svg      — 20% Cyan Activity Spline (90d) + Peak Halo + 53-Week Heatmap
-  6. assets/contribution-city.svg        — True 3D Isometric Skyscraper Contribution City (371 Days)
-  7. assets/space-shooter-contrib.svg    — Choreographed Live SVG Space Shooter on Real Commit Grid
-  8. assets/proj-*.svg (x6)              — 6 Clickable Modular Project Cards (2x3 Grid)
-  9. assets/cta-*.svg (x4)               — 4 Clickable Pixel-Icon Action Buttons
- 10. assets/git-push-footer.svg          — Animated `git push origin main` Terminal Footer
+Locked Color System (Matte Deep Obsidian #07090D / #0D1117):
+  - 40% Signal Red       (#F43F5E / #E11D48 / #BE123C / #5C0A1E)
+  - 40% Matrix Green     (#39D353 / #26A641 / #006D32 / #0E4429)
+  - 20% Electric Cyan    (#38BDF8 / #0EA5E9 / #0284C7 / #0C2D48)
+
+Motion Techniques Used (100% Native GitHub-Safe SVG CSS + SMIL — Zero JS):
+  - SMIL <animateMotion> glowing orbs riding spline paths, git branch lines & 3D skylines
+  - SMIL <linearGradient> glassmorphism shimmer sweeps across hero, cards & CTA buttons
+  - pathLength="1" stroke-dashoffset continuous curve & outline tracing
+  - 28x28 background-isolated recognizable pixel portrait with live Cyan radar scanline
+  - Choreographed 15s Space Shooter arcade loop with CRT scanline & live stepped score
+  - True 3D Isometric Contribution City with staggered wave & pulsing rooftop beacons
 """
 
 import base64
@@ -26,23 +24,23 @@ import math
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from collections import deque
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 ASSETS.mkdir(parents=True, exist_ok=True)
 
-# Color tokens — Locked 40% Red / 40% Green / 20% Cyan on Deep Obsidian
 BG = "#07090D"
 CARD = "#0D1117"
 BORDER = "#1C222D"
 RED_4, RED_3, RED_2, RED_1 = "#FB7185", "#F43F5E", "#BE123C", "#5C0A1E"
 GRN_4, GRN_3, GRN_2, GRN_1 = "#56D364", "#39D353", "#26A641", "#0E4429"
 CYN_4, CYN_3, CYN_2, CYN_1 = "#7DD3FC", "#38BDF8", "#0284C7", "#0C2D48"
-EMPTY_SQ = "#131722"
+EMPTY_SQ = "#0E121A"
 
 FONT_5X7 = {
     "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
@@ -71,18 +69,12 @@ def load_github_data(json_path: Path | None = None) -> dict:
         followers { totalCount }
         repositories(privacy: PUBLIC, isFork: false, first: 50) {
           totalCount
-          nodes {
-            name stargazerCount
-            languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
-              edges { size node { name color } }
-            }
-          }
+          nodes { name stargazerCount }
         }
         contributionsCollection {
           totalCommitContributions
           totalPullRequestContributions
           totalIssueContributions
-          restrictedContributionsCount
           contributionCalendar {
             totalContributions
             weeks { contributionDays { date contributionCount weekday } }
@@ -116,24 +108,12 @@ def compute_metrics(user: dict) -> dict:
         else:
             cur = 0
 
-    cur_streak = 0
-    idx = len(days) - 1
-    if days[idx]["contributionCount"] == 0:
-        idx -= 1
-    while idx >= 0 and days[idx]["contributionCount"] > 0:
-        cur_streak += 1
-        idx -= 1
-
     best = max(days, key=lambda d: d["contributionCount"])
     best_m = MONTHS_SHORT[int(best["date"][5:7])]
     best_d = int(best["date"][8:10])
-    stars = sum(r["stargazerCount"] for r in user["repositories"]["nodes"])
     return {
         "total_year": cal["totalContributions"],
         "commits": cc["totalCommitContributions"],
-        "prs": cc["totalPullRequestContributions"],
-        "issues": cc["totalIssueContributions"],
-        "stars": stars,
         "repos": user["repositories"]["totalCount"],
         "active_year": sum(1 for d in days if d["contributionCount"] > 0),
         "last90_total": sum(d["contributionCount"] for d in last90),
@@ -141,7 +121,6 @@ def compute_metrics(user: dict) -> dict:
         "best_count": best["contributionCount"],
         "best_date": best["date"],
         "best_label": f"{best_m} {best_d}",
-        "cur_streak": cur_streak,
         "longest_streak": longest,
         "longest_range": f"{MONTHS_SHORT[int(longest_start[5:7])]} {int(longest_start[8:10])} – {MONTHS_SHORT[int(longest_end[5:7])]} {int(longest_end[8:10])}" if longest_start else "",
         "weeks": weeks,
@@ -152,41 +131,171 @@ def compute_metrics(user: dict) -> dict:
 
 def load_portrait_bw_data_uri(portrait_path: Path) -> str:
     im = Image.open(portrait_path).convert("RGB")
-    # Center-crop nicely for right-side editorial framing
     w, h = im.size
     side = min(w, h)
     left = (w - side) // 2
-    top = max(0, int((h - side) * 0.2))
+    top = max(0, int((h - side) * 0.12))
     im = im.crop((left, top, left + side, top + side)).resize((620, 620), Image.Resampling.LANCZOS)
-    # High-contrast Leica editorial monochrome B&W
     gray = ImageOps.grayscale(im)
-    gray = ImageEnhance.Contrast(gray).enhance(1.38)
-    gray = ImageEnhance.Brightness(gray).enhance(1.04)
-    # Subtle silver-obsidian tint so it blends into matte dark background
-    tinted = ImageOps.colorize(gray, black="#07090D", mid="#6E7887", white="#F1F5F9")
+    gray = ImageEnhance.Contrast(gray).enhance(1.40)
+    gray = ImageEnhance.Brightness(gray).enhance(1.05)
+    tinted = ImageOps.colorize(gray, black="#07090D", mid="#707B8C", white="#F8FAFC")
     buf = io.BytesIO()
     tinted.save(buf, format="JPEG", quality=84, optimize=True)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def sample_pixel_portrait(portrait_path: Path, grid_n: int = 14) -> list[list[float]]:
+def render_hd_pixel_portrait_uri(portrait_path: Path, grid_n: int = 48) -> tuple[str, list[tuple[int, int, str]]]:
+    """
+    Produces a razor-sharp, unmistakably recognizable 48x48 LED pixel-square studio portrait
+    from Mohammed's headshot:
+      1. Tight head-and-glasses studio crop with unsharp editorial clarity.
+      2. Border flood-fill in RGB/ratio space cleanly removes BOTH bright and shaded burnt-orange
+         studio backdrop regions while keeping 100% of his hair curls, round glasses, eyes, beard,
+         and black turtleneck intact.
+      3. Photographic tonal shading tinted with Matrix Green (left key light), Signal Red
+         (right rim light), and Electric Cyan (specular catchlights) — zero vertical face split!
+      4. Rendered as crisp 8x8px rounded LED squares with 2px obsidian grid trenches (480x480 PNG).
+    """
     im = Image.open(portrait_path).convert("RGB")
     w, h = im.size
-    side = min(w, h)
-    im = im.crop(((w - side) // 2, 0, (w + side) // 2, side))
-    gray = ImageOps.grayscale(im)
-    gray = ImageEnhance.Contrast(gray).enhance(1.55)
-    small = gray.resize((grid_n, grid_n), Image.Resampling.BILINEAR)
+    # Tight editorial crop centered squarely on face, round glasses, hair & turtleneck collar
+    crop_box = (int(w * 0.14), int(h * 0.02), int(w * 0.88), int(h * 0.76))
+    cropped = im.crop(crop_box).resize((grid_n * 4, grid_n * 4), Image.Resampling.LANCZOS)
+    cropped = cropped.filter(ImageFilter.UnsharpMask(radius=1.3, percent=145, threshold=2))
+    small = cropped.resize((grid_n, grid_n), Image.Resampling.LANCZOS)
     px = small.load()
-    return [[px[x, y] / 255.0 for x in range(grid_n)] for y in range(grid_n)]
+
+    # Sample orange studio backdrop from top corners + left mid-wall
+    corners = [
+        px[0, 0], px[1, 0], px[0, 1],
+        px[grid_n - 1, 0], px[grid_n - 2, 0], px[grid_n - 1, 1],
+        px[0, grid_n // 2], px[1, grid_n // 2],
+    ]
+    bg_r = sum(c[0] for c in corners) / len(corners)
+    bg_g = sum(c[1] for c in corners) / len(corners)
+    bg_b = sum(c[2] for c in corners) / len(corners)
+
+    # Flood-fill from outer border to isolate only the connected studio backdrop (never erodes skin!)
+    is_bg = [[False] * grid_n for _ in range(grid_n)]
+    q = deque()
+    for x in range(grid_n):
+        for y in (0, 1):
+            q.append((x, y))
+    for y in range(int(grid_n * 0.92)):
+        for x in (0, 1, grid_n - 2, grid_n - 1):
+            q.append((x, y))
+
+    def looks_like_backdrop(r: int, g: int, b: int, x: int, y: int) -> bool:
+        # Protect inner core face/glasses/neck region strictly
+        nx = (x - grid_n * 0.50) / (grid_n * 0.25)
+        ny = (y - grid_n * 0.54) / (grid_n * 0.34)
+        if nx * nx + ny * ny < 0.85:
+            return False
+        # Protect black turtleneck/blazer shoulders at bottom center-right
+        if y >= int(grid_n * 0.86) and int(grid_n * 0.22) <= x <= int(grid_n * 0.82) and r < 52:
+            return False
+        dist = math.sqrt((r - bg_r) ** 2 + (g - bg_g) ** 2 + (b - bg_b) ** 2)
+        # Burnt-orange wall (both lit right side AND shaded dark-orange left side) has strong R >> G >> B
+        is_orange_wall = (r > 36 and r > g * 1.55 and g > b * 1.35 and b < 48)
+        # Also catch very smooth dark-brown shadow on far left edge x < 24%
+        is_left_shadow_wall = (x < int(grid_n * 0.24) and y > int(grid_n * 0.28) and r > g * 1.45 and b < 36)
+        return dist < 56.0 or is_orange_wall or is_left_shadow_wall
+
+    while q:
+        cx, cy = q.popleft()
+        if not (0 <= cx < grid_n and 0 <= cy < grid_n) or is_bg[cy][cx]:
+            continue
+        r, g, b = px[cx, cy]
+        if looks_like_backdrop(r, g, b, cx, cy):
+            is_bg[cy][cx] = True
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx2, ny2 = cx + dx, cy + dy
+                if 0 <= nx2 < grid_n and 0 <= ny2 < grid_n and not is_bg[ny2][nx2]:
+                    q.append((nx2, ny2))
+
+    # Build crisp 440x440 rounded-square LED matrix canvas
+    pitch = 10
+    size = grid_n * pitch
+    canvas = Image.new("RGB", (size, size), (7, 9, 13))
+    draw = ImageDraw.Draw(canvas)
+
+    twinkles = []
+    for y in range(grid_n):
+        for x in range(grid_n):
+            x0, y0 = x * pitch + 1, y * pitch + 1
+            x1, y1 = x0 + 7, y0 + 7
+            if is_bg[y][x]:
+                # Subtle dark LED backplate tile so the 44x44 pixel grid texture is visible everywhere
+                draw.rounded_rectangle([x0, y0, x1, y1], radius=1.5, fill=(13, 17, 25))
+                continue
+
+            r, g, b = px[x, y]
+            # Perceptual monochrome luminance with strong editorial S-curve so glasses & eyes pop
+            lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+            lum = max(0.0, min(1.0, (lum - 0.04) * 1.28))
+            # Gentle gamma lift for midtones while keeping dark hair/glasses frames rich & crisp
+            val = math.pow(lum, 0.88)
+
+            # Check if this pixel sits near the outer rim of the subject silhouette for rim glow
+            near_bg = any(
+                0 <= y + dy < grid_n and 0 <= x + dx < grid_n and is_bg[y + dy][x + dx]
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0))
+            )
+
+            # Natural studio silver-white base keeps facial identity 100% crisp & unmistakable
+            base_r = int(16 + val * 234)
+            base_g = int(20 + val * 232)
+            base_b = int(28 + val * 226)
+
+            # Directional 40G / 40R / 20C dual studio rim lighting (smooth horizontal blend, zero harsh seam!)
+            fx = x / float(grid_n - 1)
+            left_w = max(0.0, 1.0 - fx * 1.85)       # Matrix Green key light from left
+            right_w = max(0.0, (fx - 0.46) * 1.85)   # Signal Red rim light from right
+            cyan_w = max(0.0, (val - 0.72) * 1.8) if (0.25 < fx < 0.72 and 0.30 < y / grid_n < 0.65) else 0.0
+
+            rim_boost = 0.52 if near_bg else 0.24
+            # Blend base silver-white with directional studio lights
+            fr = base_r * (1.0 - rim_boost * (left_w + right_w)) + (57 * left_w + 244 * right_w) * rim_boost
+            fg = base_g * (1.0 - rim_boost * (left_w + right_w)) + (211 * left_w + 63 * right_w) * rim_boost
+            fb = base_b * (1.0 - rim_boost * (left_w + right_w)) + (83 * left_w + 94 * right_w) * rim_boost
+
+            # Subtle Cyan specular catchlight tint on bright glasses/nose bridge highlights
+            if cyan_w > 0:
+                cw = min(0.32, cyan_w * 0.28)
+                fr = fr * (1 - cw) + 125 * cw
+                fg = fg * (1 - cw) + 211 * cw
+                fb = fb * (1 - cw) + 252 * cw
+
+            # Keep very dark glasses/hair shadows crisp obsidian-slate (never washed out)
+            if val < 0.16:
+                scale = 0.55 + val * 2.5
+                fr, fg, fb = fr * scale, fg * scale, fb * scale
+
+            col = (
+                max(10, min(255, int(fr))),
+                max(13, min(255, int(fg))),
+                max(19, min(255, int(fb))),
+            )
+            draw.rounded_rectangle([x0, y0, x1, y1], radius=1.5, fill=col)
+
+            # Collect select rim pixels for subtle live SVG twinkle overlays
+            if near_bg and (x * 7 + y * 13) % 11 == 0 and val > 0.18:
+                tcol = GRN_3 if fx < 0.45 else (RED_3 if fx > 0.55 else CYN_3)
+                twinkles.append((y, x, tcol))
+
+    buf = io.BytesIO()
+    canvas.save(buf, format="PNG", optimize=True)
+    uri = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    return uri, twinkles[:22]
 
 
 # ---------------------------------------------------------------------------
-# 01. EDITORIAL B&W PORTRAIT HERO + INFINITE SCROLLING MARQUEE (Image 2 Style)
+# 01. EDITORIAL B&W PORTRAIT HERO + SMIL SHIMMER + INFINITE MARQUEE
 # ---------------------------------------------------------------------------
 def build_hero_editorial_portrait(portrait_path: Path) -> str:
     portrait_uri = load_portrait_bw_data_uri(portrait_path)
-    ticker_items = (
+    ticker = (
         "SELF-HOSTED N8N  ✦  AI AGENTS  ✦  MCP SERVERS  ✦  PYTHON OOP &amp; APIS  ✦  "
         "HTML5 / CSS3  ✦  COOLIFY VPS  ✦  CLOUDFLARE EDGE  ✦  BITBONDIT.COM (ABU DHABI)  ✦  "
         "DUBAI / ABU DHABI UAE 2027  ✦  "
@@ -196,7 +305,7 @@ def build_hero_editorial_portrait(portrait_path: Path) -> str:
     <linearGradient id="portraitFadeL" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#07090D" stop-opacity="1"/>
       <stop offset="46%" stop-color="#07090D" stop-opacity="0.96"/>
-      <stop offset="68%" stop-color="#07090D" stop-opacity="0.34"/>
+      <stop offset="68%" stop-color="#07090D" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#07090D" stop-opacity="0.06"/>
     </linearGradient>
     <linearGradient id="portraitFadeB" x1="0" y1="0" x2="0" y2="1">
@@ -206,136 +315,129 @@ def build_hero_editorial_portrait(portrait_path: Path) -> str:
     </linearGradient>
     <linearGradient id="marqueeBg" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#E11D48"/>
-      <stop offset="50%" stop-color="#16A34A"/>
+      <stop offset="48%" stop-color="#16A34A"/>
       <stop offset="100%" stop-color="#0284C7"/>
     </linearGradient>
-    <linearGradient id="outlineGrad" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id="outlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#39D353"/>
-      <stop offset="52%" stop-color="#F43F5E"/>
+      <stop offset="50%" stop-color="#F43F5E"/>
       <stop offset="100%" stop-color="#38BDF8"/>
+      <animate attributeName="x1" values="-100%;100%" dur="5s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;200%" dur="5s" repeatCount="indefinite"/>
     </linearGradient>
-    <clipPath id="heroClip">
-      <rect width="1200" height="540" rx="16"/>
-    </clipPath>
-    <clipPath id="marqueeClip">
-      <rect x="0" y="486" width="1200" height="54"/>
-    </clipPath>
+    <linearGradient id="glassSweep" x1="-60%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <animate attributeName="x1" values="-60%;140%" dur="6.5s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;200%" dur="6.5s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="topBeam" x1="-30%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#E11D48" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.35"/>
+      <animate attributeName="x1" values="-30%;110%" dur="4.2s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;140%" dur="4.2s" repeatCount="indefinite"/>
+    </linearGradient>
+    <clipPath id="heroClip"><rect width="1200" height="540" rx="16"/></clipPath>
+    <clipPath id="marqueeClip"><rect x="0" y="486" width="1200" height="54"/></clipPath>
     <style>
       .mono {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 12px; letter-spacing: 0.16em; }}
       .name {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif; font-size: 92px; font-weight: 800; letter-spacing: -0.03em; fill: #F8FAFC; }}
-      .outline-role {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif; font-size: 62px; font-weight: 700; letter-spacing: 0.03em; fill: none; stroke: url(#outlineGrad); stroke-width: 1.75; }}
+      .outline-role {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif; font-size: 62px; font-weight: 700; letter-spacing: 0.03em; fill: none; stroke: url(#outlineGrad); stroke-width: 1.85; }}
       .marquee-txt {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; fill: #07090D; }}
-      @keyframes marqueeScroll {{
-        0% {{ transform: translateX(0px); }}
-        100% {{ transform: translateX(-1480px); }}
-      }}
-      @keyframes bounceY {{
-        0%, 100% {{ transform: translateY(0px); opacity: 0.7; }}
-        50% {{ transform: translateY(5px); opacity: 1; }}
-      }}
-      @keyframes pulseDot {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.35; }}
-      }}
-      @keyframes strokeFlow {{
-        0%, 100% {{ stroke-opacity: 0.95; }}
-        50% {{ stroke-opacity: 0.55; }}
-      }}
-      .track {{ animation: marqueeScroll 24s linear infinite; }}
-      .scroll-arrow {{ animation: bounceY 1.8s ease-in-out infinite; }}
-      .pulse {{ animation: pulseDot 2.2s ease-in-out infinite; }}
-      .role-anim {{ animation: strokeFlow 3.4s ease-in-out infinite; }}
+      @keyframes marqueeScroll {{ 0% {{ transform: translateX(0px); }} 100% {{ transform: translateX(-1480px); }} }}
+      @keyframes bounceY {{ 0%, 100% {{ transform: translateY(0px); opacity: 0.65; }} 50% {{ transform: translateY(6px); opacity: 1; }} }}
+      @keyframes pulseDot {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.3; }} }}
+      @keyframes nameSlide {{ 0% {{ opacity: 0; transform: translateY(14px); }} 100% {{ opacity: 1; transform: translateY(0); }} }}
+      .track {{ animation: marqueeScroll 22s linear infinite; }}
+      .scroll-arrow {{ animation: bounceY 1.5s ease-in-out infinite; }}
+      .p1 {{ animation: pulseDot 1.8s ease-in-out 0s infinite; }}
+      .p2 {{ animation: pulseDot 1.8s ease-in-out 0.6s infinite; }}
+      .p3 {{ animation: pulseDot 1.8s ease-in-out 1.2s infinite; }}
+      .n1 {{ animation: nameSlide 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }}
+      .n2 {{ animation: nameSlide 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }}
+      @keyframes borderRun {{ 0% {{ stroke-dashoffset: 1; }} 100% {{ stroke-dashoffset: 0; }} }}
+      .b-comet {{ stroke-dasharray: 0.14 0.86; animation: borderRun 7.5s linear infinite; }}
     </style>
   </defs>
 
   <g clip-path="url(#heroClip)">
     <rect width="1200" height="540" fill="#07090D"/>
-
-    <!-- High-Contrast B&W Studio Portrait on Right -->
     <image href="{portrait_uri}" x="560" y="0" width="640" height="540" preserveAspectRatio="xMidYMin slice"/>
     <rect width="1200" height="540" fill="url(#portraitFadeL)"/>
     <rect width="1200" height="540" fill="url(#portraitFadeB)"/>
+    <!-- Sweeping SMIL Glass Reflection -->
+    <rect width="1200" height="486" fill="url(#glassSweep)"/>
 
-    <!-- Subtle Editorial Color Rim Glows (40% Red / 40% Green / 20% Cyan) -->
-    <rect x="0" y="0" width="480" height="2.5" fill="#E11D48"/>
-    <rect x="480" y="0" width="480" height="2.5" fill="#39D353"/>
-    <rect x="960" y="0" width="240" height="2.5" fill="#38BDF8"/>
+    <!-- Top Spectrum Accent + Traveling Light Beam -->
+    <rect x="0" y="0" width="480" height="3" fill="#E11D48"/>
+    <rect x="480" y="0" width="480" height="3" fill="#39D353"/>
+    <rect x="960" y="0" width="240" height="3" fill="#38BDF8"/>
+    <rect x="0" y="0" width="1200" height="3" fill="url(#topBeam)"/>
 
-    <!-- Top Editorial Metadata Row -->
+    <!-- Header Metadata -->
     <text x="46" y="42" class="mono" fill="#E2E8F0">@MOHAMMEDJABIR18</text>
     <text x="530" y="42" class="mono" fill="#64748B">(PORTFOLIO)</text>
     <text x="698" y="42" class="mono" fill="#CBD5E1">KERALA, INDIA → DUBAI / ABU DHABI, UAE</text>
     <line x1="46" y1="60" x2="1154" y2="60" stroke="#1E2532" stroke-width="1"/>
 
-    <!-- HI, I'M Indicator -->
-    <rect x="46" y="102" width="14" height="14" rx="2" fill="#39D353" class="pulse"/>
-    <rect x="65" y="102" width="14" height="14" rx="2" fill="#F43F5E"/>
-    <rect x="84" y="105" width="8" height="8" rx="1.5" fill="#38BDF8"/>
+    <!-- Pulsing 40G / 40R / 20C Status Triad -->
+    <rect x="46" y="102" width="14" height="14" rx="2.5" fill="#39D353" class="p1"/>
+    <rect x="65" y="102" width="14" height="14" rx="2.5" fill="#F43F5E" class="p2"/>
+    <rect x="84" y="105" width="9" height="9" rx="2" fill="#38BDF8" class="p3"/>
     <text x="106" y="114" class="mono" fill="#F8FAFC" font-weight="600">HI, I&apos;M  ·  AVAILABLE IMMEDIATELY (UAE / REMOTE)</text>
 
-    <!-- Oversized Editorial Name -->
-    <text x="42" y="214" class="name">MOHAMMED</text>
-    <text x="42" y="302" class="name">JABIR</text>
-    <!-- Signature Accent Square on the 'R' -->
-    <rect x="314" y="286" width="16" height="16" rx="2.5" fill="#39D353"/>
-    <rect x="335" y="286" width="16" height="16" rx="2.5" fill="#F43F5E"/>
+    <!-- Oversized Animated Display Name -->
+    <text x="42" y="214" class="name n1">MOHAMMED</text>
+    <text x="42" y="302" class="name n2">JABIR</text>
+    <rect x="314" y="286" width="16" height="16" rx="2.5" fill="#39D353" class="p1"/>
+    <rect x="335" y="286" width="16" height="16" rx="2.5" fill="#F43F5E" class="p2"/>
 
-    <!-- Outlined Editorial Role Title -->
-    <text x="46" y="370" class="outline-role role-anim">AI-NATIVE</text>
-    <text x="46" y="428" class="outline-role role-anim">BUILDER</text>
+    <!-- Animated Gradient-Flow Outlined Role -->
+    <text x="46" y="370" class="outline-role">AI-NATIVE</text>
+    <text x="46" y="428" class="outline-role">BUILDER</text>
 
-    <!-- Bottom Left Scroll Cue -->
+    <!-- Animated Scroll Cue -->
     <text x="46" y="466" class="mono" fill="#64748B">(SCROLL)</text>
-    <g class="scroll-arrow">
-      <text x="148" y="467" class="mono" fill="#38BDF8" font-size="15">↓</text>
-    </g>
+    <g class="scroll-arrow"><text x="148" y="467" class="mono" fill="#38BDF8" font-size="16">↓</text></g>
     <text x="188" y="466" class="mono" fill="#94A3B8">WORKFLOW AUTOMATION SPECIALIST  ·  MOHAMMEDJABIR.ME</text>
 
     <!-- Infinite Looping Marquee Ticker Ribbon -->
     <rect x="0" y="486" width="1200" height="54" fill="url(#marqueeBg)"/>
     <g clip-path="url(#marqueeClip)">
-      <g class="track">
-        <text x="0" y="519" class="marquee-txt">{ticker_items}{ticker_items}</text>
-      </g>
+      <g class="track"><text x="0" y="519" class="marquee-txt">{ticker}{ticker}</text></g>
     </g>
   </g>
   <rect x="0.75" y="0.75" width="1198.5" height="538.5" rx="15.5" fill="none" stroke="#1E2532" stroke-width="1.2"/>
+  <rect pathLength="1" x="0.75" y="0.75" width="1198.5" height="538.5" rx="15.5" fill="none" stroke="url(#outlineGrad)" stroke-width="2" class="b-comet"/>
 </svg>'''
 
 
 # ---------------------------------------------------------------------------
-# 02. PIXEL-SQUARE IDENTITY BANNER (Video 1 Green + Video 2 Red Blended!)
+# 02. RAZOR-SHARP 44x44 HD LED PIXEL PORTRAIT + HUD SCANLINE + WAVE WORDMARK
 # ---------------------------------------------------------------------------
 def build_pixel_identity_hero(portrait_path: Path, m: dict) -> str:
-    grid = sample_pixel_portrait(portrait_path, 14)
-    portrait_rects = []
-    px0, py0, cell, gap = 36, 30, 12, 2.5
-    for r in range(14):
-        for c in range(14):
-            lum = grid[r][c]
-            # Split 40% Green (left/upper) & 40% Red (right/lower) with 20% Cyan sparkle on bright highlights
-            diag = (c + r) / 26.0
-            if lum < 0.16:
-                fill = EMPTY_SQ
-            elif lum > 0.86 and (r + c) % 4 == 0:
-                fill = CYN_3
-            elif diag < 0.50:
-                fill = GRN_4 if lum > 0.65 else (GRN_3 if lum > 0.42 else (GRN_2 if lum > 0.25 else GRN_1))
-            else:
-                fill = RED_4 if lum > 0.65 else (RED_3 if lum > 0.42 else (RED_2 if lum > 0.25 else RED_1))
-            delay = (r * 0.04 + c * 0.03)
-            cls = "shimmer" if lum > 0.45 else "static"
-            portrait_rects.append(
-                f'<rect x="{px0 + c * (cell + gap):.1f}" y="{py0 + r * (cell + gap):.1f}" '
-                f'width="{cell}" height="{cell}" rx="2.5" fill="{fill}" class="{cls}" style="animation-delay:{delay:.2f}s"/>'
-            )
+    grid_n = 48
+    portrait_uri, twinkles = render_hd_pixel_portrait_uri(portrait_path, grid_n)
 
-    # Pixel wordmark "MOHAMMED JABIR" — MOHAMMED in Green, JABIR in Signal Red!
+    # Map live twinkling SVG micro-squares onto exact 44x44 grid coordinates inside 220x220 box
+    px0, py0, box_sz = 27.0, 21.0, 220.0
+    step_p = box_sz / grid_n  # 5.0px per LED square
+    twinkle_svg = []
+    for idx_t, (r, c, col) in enumerate(twinkles):
+        tx = px0 + c * step_p + 0.5
+        ty = py0 + r * step_p + 0.5
+        twinkle_svg.append(
+            f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{step_p - 1.0:.1f}" height="{step_p - 1.0:.1f}" '
+            f'rx="0.9" fill="{col}" class="twk" style="animation-delay:{idx_t * 0.22:.2f}s"/>'
+        )
+
+    # Kinetic pixel wordmark: MOHAMMED (Green) + JABIR (Signal Red) with wave + SMIL glint
     wm_rects = []
-    wx = 282
-    wy = 72
+    wx, wy = 286.0, 74.0
     sq, sgap = 6.5, 2.0
-    step = sq + sgap
+    step_w = sq + sgap
     text = "MOHAMMED JABIR"
     for idx_ch, ch in enumerate(text):
         glyph = FONT_5X7[ch]
@@ -344,72 +446,118 @@ def build_pixel_identity_hero(portrait_path: Path, m: dict) -> str:
         for r, row in enumerate(glyph):
             for c, bit in enumerate(row):
                 if bit == "1":
-                    x = wx + c * step
-                    y = wy + r * step
+                    x = wx + c * step_w
+                    y = wy + r * step_w
                     if not is_second:
                         fill = GRN_4 if r <= 1 else (GRN_3 if r <= 4 else GRN_2)
                     else:
                         fill = RED_4 if r <= 1 else (RED_3 if r <= 4 else RED_2)
-                    delay = (idx_ch * 0.06 + r * 0.03)
+                    delay = (idx_ch * 0.08 + r * 0.04)
                     wm_rects.append(
                         f'<rect x="{x:.1f}" y="{y:.1f}" width="{sq}" height="{sq}" rx="1.4" '
                         f'fill="{fill}" class="wsq" style="animation-delay:{delay:.2f}s"/>'
                     )
-        wx += (w_cols + 1) * step
+        wx += (w_cols + 1) * step_w
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-label="Mohammed Jabir Pixel Contribution Identity Banner">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="264" viewBox="0 0 1200 264" role="img" aria-label="Mohammed Jabir 44x44 HD LED Pixel Portrait Identity Banner">
   <defs>
+    <linearGradient id="scanBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#38BDF8" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#E0F2FE" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cardSheen" x1="-40%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <animate attributeName="x1" values="-40%;140%" dur="6.2s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;180%" dur="6.2s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="idComet" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{GRN_3}"/>
+      <stop offset="50%" stop-color="{CYN_3}"/>
+      <stop offset="100%" stop-color="{RED_3}"/>
+    </linearGradient>
+    <clipPath id="portClip"><rect x="27" y="21" width="220" height="220" rx="10"/></clipPath>
+    <clipPath id="idCardClip"><rect width="1200" height="264" rx="14"/></clipPath>
     <style>
       .mono {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 12.5px; }}
       .sub {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 19px; font-weight: 600; fill: #F8FAFC; }}
       .meta {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 12px; fill: #94A3B8; }}
-      @keyframes pulseSq {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.58; }}
+      @keyframes waveSq {{
+        0%, 100% {{ opacity: 1; transform: translateY(0px); }}
+        50% {{ opacity: 0.52; transform: translateY(-1.8px); }}
       }}
-      @keyframes blink {{
-        0%, 49% {{ opacity: 1; }}
-        50%, 100% {{ opacity: 0; }}
+      @keyframes scanDown {{
+        0% {{ transform: translateY(-18px); }}
+        100% {{ transform: translateY(236px); }}
       }}
-      .shimmer {{ animation: pulseSq 3.6s ease-in-out infinite; }}
-      .wsq {{ animation: pulseSq 4.2s ease-in-out infinite; }}
-      .cursor {{ animation: blink 1.1s steps(1) infinite; }}
+      @keyframes twinkle {{
+        0%, 100% {{ opacity: 0.15; }}
+        50% {{ opacity: 0.95; }}
+      }}
+      @keyframes hudPulse {{
+        0%, 100% {{ opacity: 0.95; }}
+        50% {{ opacity: 0.35; }}
+      }}
+      @keyframes borderRun {{ 0% {{ stroke-dashoffset: 1; }} 100% {{ stroke-dashoffset: 0; }} }}
+      @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
+      .wsq {{ animation: waveSq 3.4s ease-in-out infinite; }}
+      .scanner {{ animation: scanDown 4.6s linear infinite; }}
+      .twk {{ animation: twinkle 2.4s ease-in-out infinite; }}
+      .hud {{ animation: hudPulse 2.8s ease-in-out infinite; }}
+      .b-comet {{ stroke-dasharray: 0.15 0.85; animation: borderRun 8s linear infinite; }}
+      .cursor {{ animation: blink 1.0s steps(1) infinite; }}
     </style>
   </defs>
 
-  <rect width="1200" height="260" rx="14" fill="{CARD}"/>
-  <rect x="0.75" y="0.75" width="1198.5" height="258.5" rx="13.5" fill="none" stroke="{BORDER}" stroke-width="1.2"/>
+  <g clip-path="url(#idCardClip)">
+    <rect width="1200" height="264" fill="{CARD}"/>
+    <rect width="1200" height="264" fill="url(#cardSheen)"/>
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="262.5" rx="13.5" fill="none" stroke="{BORDER}" stroke-width="1.2"/>
+  <rect pathLength="1" x="0.75" y="0.75" width="1198.5" height="262.5" rx="13.5" fill="none" stroke="url(#idComet)" stroke-width="1.6" stroke-opacity="0.75" class="b-comet"/>
 
-  <!-- Left 14x14 Pixel-Square Portrait -->
-  <rect x="26" y="20" width="222" height="220" rx="10" fill="{BG}" stroke="#19202B" stroke-width="1"/>
-  {''.join(portrait_rects)}
+  <!-- Left 44x44 Ultra-Crisp HD LED Pixel Portrait + Live Twinkling Rim Pixels + Cyan Radar Scanline -->
+  <rect x="24" y="18" width="226" height="226" rx="11" fill="{BG}" stroke="#1D2634" stroke-width="1.2"/>
+  <g clip-path="url(#portClip)">
+    <image href="{portrait_uri}" x="27" y="21" width="220" height="220" image-rendering="pixelated"/>
+    {''.join(twinkle_svg)}
+    <rect x="27" y="21" width="220" height="16" fill="url(#scanBar)" class="scanner"/>
+  </g>
+  <!-- Pulsing HUD Corner Targeting Brackets -->
+  <path d="M 32 42 L 32 26 L 48 26" fill="none" stroke="{GRN_3}" stroke-width="2" stroke-linecap="round" class="hud"/>
+  <path d="M 226 26 L 242 26 L 242 42" fill="none" stroke="{RED_3}" stroke-width="2" stroke-linecap="round" class="hud"/>
+  <path d="M 32 220 L 32 236 L 48 236" fill="none" stroke="{CYN_3}" stroke-width="2" stroke-linecap="round" class="hud"/>
+  <path d="M 226 236 L 242 236 L 242 220" fill="none" stroke="{RED_3}" stroke-width="2" stroke-linecap="round" class="hud"/>
 
   <!-- Terminal Prompt -->
-  <text x="282" y="50" class="mono" fill="{CYN_3}">~/mohammedjabir18</text>
-  <text x="424" y="50" class="mono" fill="{GRN_3}">$ whoami</text>
-  <rect x="498" y="38" width="8" height="14" rx="1" fill="{RED_3}" class="cursor"/>
+  <text x="286" y="50" class="mono" fill="{CYN_3}">~/mohammedjabir18</text>
+  <text x="428" y="50" class="mono" fill="{GRN_3}">$ whoami</text>
+  <rect x="502" y="38" width="8" height="14" rx="1" fill="{RED_3}" class="cursor"/>
 
-  <!-- Animated Green + Red Pixel Wordmark -->
+  <!-- Animated Wave Wordmark -->
   {''.join(wm_rects)}
 
-  <!-- Honest Builder Subtitle & UAE Telemetry -->
-  <text x="282" y="168" class="sub">AI-Native Builder &amp; Workflow Automation Specialist</text>
-  <text x="282" y="194" class="meta">Independent · Self-Hosted n8n · AI Agents · MCP · Python &amp; HTML/CSS · Coolify &amp; Cloudflare</text>
-  <circle cx="288" cy="218" r="4" fill="{GRN_3}" class="shimmer"/>
-  <text x="300" y="222" class="meta" fill="#CBD5E1">Kerala, India → Dubai / Abu Dhabi, UAE  ·  {m["total_year"]} contributions (12m)  ·  {m["repos"]} public repos</text>
+  <!-- Builder Subtitle & Telemetry -->
+  <text x="286" y="170" class="sub">AI-Native Builder &amp; Workflow Automation Specialist</text>
+  <text x="286" y="196" class="meta">Independent · Self-Hosted n8n · AI Agents · MCP · Python &amp; HTML/CSS · Coolify &amp; Cloudflare</text>
+  <circle cx="292" cy="220" r="4" fill="{GRN_3}" class="cursor"/>
+  <text x="304" y="224" class="meta" fill="#CBD5E1">Kerala, India → Dubai / Abu Dhabi, UAE  ·  {m["total_year"]} contributions (12m)  ·  {m["repos"]} public repos</text>
 
-  <!-- Right Palette Legend Chips -->
-  <rect x="984" y="210" width="10" height="10" rx="2" fill="{RED_3}"/>
-  <rect x="999" y="210" width="10" height="10" rx="2" fill="{RED_4}"/>
-  <rect x="1014" y="210" width="10" height="10" rx="2" fill="{GRN_3}"/>
-  <rect x="1029" y="210" width="10" height="10" rx="2" fill="{GRN_4}"/>
-  <rect x="1044" y="210" width="10" height="10" rx="2" fill="{CYN_3}"/>
-  <text x="1064" y="219" class="meta" fill="#64748B">LIVE SVG</text>
+  <!-- Right Palette Legend -->
+  <rect x="960" y="212" width="10" height="10" rx="2" fill="{RED_3}"/>
+  <rect x="975" y="212" width="10" height="10" rx="2" fill="{RED_4}"/>
+  <rect x="990" y="212" width="10" height="10" rx="2" fill="{GRN_3}"/>
+  <rect x="1005" y="212" width="10" height="10" rx="2" fill="{GRN_4}"/>
+  <rect x="1020" y="212" width="10" height="10" rx="2" fill="{CYN_3}"/>
+  <text x="1040" y="221" class="meta" fill="#64748B">48×48 LED MATRIX</text>
 </svg>'''
 
 
 # ---------------------------------------------------------------------------
-# 03. ANIMATED `about git log --graph` CARD (Video 1 & Video 2 Style)
+# 03. ANIMATED `about git log --graph` WITH SMIL TRAVELING COMMIT PACKET
 # ---------------------------------------------------------------------------
 def build_about_gitlog(m: dict) -> str:
     commits = [
@@ -423,9 +571,10 @@ def build_about_gitlog(m: dict) -> str:
     rows = []
     for i, (sha, tag, msg, when, dot_col, tag_col) in enumerate(commits):
         y = 104 + i * 31
-        delay = i * 0.25
+        delay = i * 1.1
         rows.append(
-            f'<g class="row" style="animation-delay:{delay:.2f}s">'
+            f'<g class="row-hi" style="animation-delay:{delay:.2f}s">'
+            f'<rect x="64" y="{y - 16}" width="1102" height="24" rx="5" fill="{dot_col}" class="row-bg" style="animation-delay:{delay:.2f}s"/>'
             f'<circle cx="48" cy="{y - 4}" r="4.5" fill="{dot_col}" stroke="{CARD}" stroke-width="2" class="dot-pulse" style="animation-delay:{delay:.2f}s"/>'
             f'<text x="70" y="{y}" class="mono" fill="{dot_col}">{sha}</text>'
             f'<text x="142" y="{y}" class="mono" fill="{tag_col}" font-weight="600">{escape(tag)}</text>'
@@ -434,34 +583,37 @@ def build_about_gitlog(m: dict) -> str:
             f'</g>'
         )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="0 0 1200 290" role="img" aria-label="About Mohammed Jabir Git Log Graph">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="292" viewBox="0 0 1200 292" role="img" aria-label="About Mohammed Jabir Animated Git Log Graph">
   <defs>
     <linearGradient id="branchLine" gradientUnits="userSpaceOnUse" x1="48" y1="98" x2="48" y2="258">
       <stop offset="0%" stop-color="{GRN_3}"/>
       <stop offset="50%" stop-color="{RED_3}"/>
       <stop offset="100%" stop-color="{CYN_3}"/>
     </linearGradient>
+    <filter id="orbG" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
     <style>
       .mono {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 12.5px; }}
       .title {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 14px; font-weight: 700; fill: #F8FAFC; }}
       .msg {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 12.5px; fill: #E2E8F0; }}
+      @keyframes rowSpotlight {{
+        0%, 100% {{ fill-opacity: 0; }}
+        10%, 18% {{ fill-opacity: 0.08; }}
+        28% {{ fill-opacity: 0; }}
+      }}
       @keyframes dotPulse {{
         0%, 100% {{ opacity: 1; }}
         50% {{ opacity: 0.45; }}
       }}
-      @keyframes lineGlow {{
-        0%, 100% {{ stroke-opacity: 0.9; }}
-        50% {{ stroke-opacity: 0.4; }}
-      }}
-      .dot-pulse {{ animation: dotPulse 3s ease-in-out infinite; }}
-      .branch {{ animation: lineGlow 3.2s ease-in-out infinite; }}
+      .row-bg {{ fill-opacity: 0; animation: rowSpotlight 6.6s ease-in-out infinite; }}
+      .dot-pulse {{ animation: dotPulse 2.4s ease-in-out infinite; }}
     </style>
   </defs>
 
-  <rect width="1200" height="290" rx="14" fill="{CARD}"/>
-  <rect x="0.75" y="0.75" width="1198.5" height="288.5" rx="13.5" fill="none" stroke="{BORDER}" stroke-width="1.2"/>
+  <rect width="1200" height="292" rx="14" fill="{CARD}"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="290.5" rx="13.5" fill="none" stroke="{BORDER}" stroke-width="1.2"/>
 
-  <!-- Header -->
   <rect x="34" y="24" width="10" height="10" rx="2" fill="{RED_3}"/>
   <rect x="48" y="24" width="10" height="10" rx="2" fill="{GRN_3}"/>
   <rect x="62" y="24" width="10" height="10" rx="2" fill="{CYN_3}"/>
@@ -469,18 +621,22 @@ def build_about_gitlog(m: dict) -> str:
   <text x="138" y="34" class="mono" fill="#64748B">git log --graph</text>
   <line x1="34" y1="48" x2="1166" y2="48" stroke="#181D27" stroke-width="1"/>
   <text x="34" y="72" class="mono" fill="#64748B">$ git log --graph --oneline --decorate</text>
+  <rect x="330" y="61" width="7" height="13" rx="1" fill="{CYN_3}" class="dot-pulse"/>
 
-  <!-- Vertical Gradient Branch Line -->
-  <line x1="48" y1="98" x2="48" y2="258" stroke="url(#branchLine)" stroke-width="2" class="branch"/>
+  <!-- Vertical Branch Path + SMIL Traveling Signal Packet -->
+  <path id="gitTrack" d="M 48 98 L 48 258" stroke="url(#branchLine)" stroke-width="2.2" fill="none"/>
+  <circle r="3.8" fill="#FFFFFF" filter="url(#orbG)">
+    <animateMotion dur="6.6s" repeatCount="indefinite"><mpath href="#gitTrack"/></animateMotion>
+  </circle>
+
   {''.join(rows)}
 </svg>'''
 
 
 # ---------------------------------------------------------------------------
-# 04. SEGMENTED STATS BAR CHART + 10x10 WAFFLE STACK GRID (Video 1 & 2 Style)
+# 04. ANIMATED STATS BARS (RISING TELEMETRY WAVE) + 10x10 WAFFLE SHIMMER
 # ---------------------------------------------------------------------------
 def build_stats_and_waffle(m: dict) -> str:
-    # Left: 5 segmented square vertical columns (log-scaled visually, crisp stacked squares)
     bars = [
         ("Commits", m["commits"], 10, GRN_3, GRN_2),
         ("90d Output", m["last90_total"], 11, RED_3, RED_2),
@@ -492,7 +648,6 @@ def build_stats_and_waffle(m: dict) -> str:
     for bi, (label, val, rows_h, hi_col, lo_col) in enumerate(bars):
         bx = 58 + bi * 102
         base_y = 248
-        # Value label above column
         top_y = base_y - rows_h * 14 - 10
         bar_svg.append(f'<text x="{bx + 24}" y="{top_y}" text-anchor="middle" class="val" fill="{hi_col}">{val}</text>')
         for r in range(rows_h):
@@ -500,13 +655,12 @@ def build_stats_and_waffle(m: dict) -> str:
             fill = hi_col if r >= rows_h - 3 else lo_col
             for col in range(3):
                 sx = bx + col * 16
-                delay = bi * 0.14 + r * 0.05
+                delay = bi * 0.25 + r * 0.09
                 bar_svg.append(
                     f'<rect x="{sx}" y="{sy}" width="12" height="10" rx="2" fill="{fill}" class="bsq" style="animation-delay:{delay:.2f}s"/>'
                 )
         bar_svg.append(f'<text x="{bx + 24}" y="272" text-anchor="middle" class="mono-xs" fill="#94A3B8">{label}</text>')
 
-    # Right: 10x10 = 100 square Waffle Grid (40% Green, 40% Red, 20% Cyan — exact ratio!)
     slices = [
         ("n8n & AI Agents", 26, GRN_3),
         ("MCP & Webhooks", 24, RED_3),
@@ -522,7 +676,7 @@ def build_stats_and_waffle(m: dict) -> str:
     wx0, wy0 = 642, 86
     for i, col in enumerate(cell_colors):
         r, c = divmod(i, 10)
-        delay = (r + c) * 0.08
+        delay = (r + c) * 0.11
         waffle_rects.append(
             f'<rect x="{wx0 + c * 18}" y="{wy0 + r * 18}" width="14" height="14" rx="2.5" '
             f'fill="{col}" class="wfl" style="animation-delay:{delay:.2f}s"/>'
@@ -537,39 +691,44 @@ def build_stats_and_waffle(m: dict) -> str:
             f'<text x="1156" y="{ly}" text-anchor="end" class="mono-xs" fill="#94A3B8">{pct}%</text>'
         )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="316" viewBox="0 0 1200 316" role="img" aria-label="Mohammed Jabir Stats and Stack Waffle Matrix">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="316" viewBox="0 0 1200 316" role="img" aria-label="Mohammed Jabir Animated Stats and Core Stack Matrix">
   <defs>
+    <linearGradient id="headGlint" x1="-40%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#39D353" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#F43F5E" stop-opacity="0"/>
+      <animate attributeName="x1" values="-40%;120%" dur="5s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;160%" dur="5s" repeatCount="indefinite"/>
+    </linearGradient>
     <style>
       .title {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 14px; font-weight: 700; fill: #F8FAFC; }}
       .mono-xs {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; }}
       .val {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 15px; font-weight: 700; }}
       .leg {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 12.5px; fill: #E2E8F0; }}
-      @keyframes sqBreathe {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.62; }}
+      @keyframes eqWave {{
+        0%, 100% {{ opacity: 1; transform: scale(1); }}
+        50% {{ opacity: 0.42; transform: scale(0.92); }}
       }}
-      .bsq {{ animation: sqBreathe 3.2s ease-in-out infinite; }}
-      .wfl {{ animation: sqBreathe 3.8s ease-in-out infinite; }}
+      .bsq {{ transform-box: fill-box; transform-origin: center; animation: eqWave 2.8s ease-in-out infinite; }}
+      .wfl {{ transform-box: fill-box; transform-origin: center; animation: eqWave 3.6s ease-in-out infinite; }}
     </style>
   </defs>
 
-  <!-- Left Card: Stats -->
   <rect x="0" y="0" width="588" height="316" rx="14" fill="{CARD}" stroke="{BORDER}" stroke-width="1.2"/>
+  <rect x="28" y="49" width="532" height="1.5" fill="url(#headGlint)"/>
   <rect x="28" y="24" width="10" height="10" rx="2" fill="{RED_3}"/>
   <rect x="42" y="24" width="10" height="10" rx="2" fill="{GRN_3}"/>
   <text x="64" y="34" class="title">stats</text>
   <text x="112" y="34" class="mono-xs" fill="#64748B">last 12 months · log scale</text>
-  <line x1="28" y1="50" x2="560" y2="50" stroke="#181D27" stroke-width="1"/>
   {''.join(bar_svg)}
   <text x="294" y="298" text-anchor="middle" class="mono-xs" fill="#475569">40% red · 40% green · 20% cyan telemetry</text>
 
-  <!-- Right Card: 10x10 Waffle Stack -->
   <rect x="612" y="0" width="588" height="316" rx="14" fill="{CARD}" stroke="{BORDER}" stroke-width="1.2"/>
+  <rect x="642" y="49" width="530" height="1.5" fill="url(#headGlint)"/>
   <rect x="642" y="24" width="10" height="10" rx="2" fill="{GRN_3}"/>
   <rect x="656" y="24" width="10" height="10" rx="2" fill="{CYN_3}"/>
   <text x="678" y="34" class="title">core stack</text>
   <text x="764" y="34" class="mono-xs" fill="#64748B">10×10 builder matrix</text>
-  <line x1="642" y1="50" x2="1172" y2="50" stroke="#181D27" stroke-width="1"/>
   {''.join(waffle_rects)}
   {''.join(legend_svg)}
   <text x="642" y="294" class="mono-xs" fill="#64748B">1 square = 1% focus · Python &amp; HTML/CSS + AI-native automation</text>
@@ -577,14 +736,14 @@ def build_stats_and_waffle(m: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 05. CYAN ACTIVITY SPLINE + PEAK HALO + 53-WEEK HEATMAP (Image 1 Style — 20% Cyan!)
+# 05. CLEAN CYAN ACTIVITY SPLINE (NO DUPLICATE HEATMAP!) + SMIL ORB + RADAR
 # ---------------------------------------------------------------------------
 def build_activity_cyan_panel(m: dict) -> str:
     last90 = m["last90"]
     max_v = max(d["contributionCount"] for d in last90) or 10
     y_ceil = int(math.ceil(max_v / 20.0) * 20)
     x0, x1 = 74.0, 1148.0
-    y0, y1 = 166.0, 316.0
+    y0, y1 = 158.0, 314.0
     pw, ph = x1 - x0, y1 - y0
 
     pts = []
@@ -612,7 +771,6 @@ def build_activity_cyan_panel(m: dict) -> str:
     area_d = f"{line_d} L {pts[-1][0]:.1f} {y1:.1f} L {pts[0][0]:.1f} {y1:.1f} Z"
     peak = max(pts, key=lambda p: p[3])
 
-    # Horizontal gridlines
     glines = []
     for k in range(5):
         frac = k / 4.0
@@ -623,47 +781,21 @@ def build_activity_cyan_panel(m: dict) -> str:
             f'<text x="{x0 - 14}" y="{gy + 3.5:.1f}" text-anchor="end" class="mono-xs" fill="#475569">{gv}</text>'
         )
 
-    # Month markers along 90d X axis
     m_ticks = []
     seen_m = set()
     for px, _, dt, _ in pts:
         ym = dt[:7]
         if ym not in seen_m and int(dt[8:10]) <= 5:
             seen_m.add(ym)
-            m_ticks.append(f'<text x="{px:.1f}" y="{y1 + 20}" text-anchor="middle" class="mono-xs" fill="#64748B">{MONTHS_SHORT[int(dt[5:7])]}</text>')
+            m_ticks.append(f'<text x="{px:.1f}" y="{y1 + 22}" text-anchor="middle" class="mono-xs" fill="#64748B">{MONTHS_SHORT[int(dt[5:7])]}</text>')
 
-    # Bottom 53-week cyan contribution heatmap
-    def cyan_lvl(cnt: int) -> str:
-        if cnt <= 0:
-            return "#111827"
-        if cnt <= 3:
-            return "#0E3A54"
-        if cnt <= 10:
-            return "#0284C7"
-        if cnt <= 24:
-            return "#38BDF8"
-        return "#7DD3FC"
-
-    hm_rects = []
-    hx0, hy0, hcell, hgap = 42.0, 386.0, 15.0, 5.4
-    for wi, w in enumerate(m["weeks"]):
-        for d in w["contributionDays"]:
-            x = hx0 + wi * (hcell + hgap)
-            y = hy0 + d["weekday"] * (hcell + hgap)
-            fill = cyan_lvl(d["contributionCount"])
-            hm_rects.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{hcell}" height="{hcell}" rx="3" fill="{fill}"/>')
-
-    # Pill position next to peak
     pill_x = peak[0] + 18 if peak[0] < 930 else peak[0] - 208
-    pill_y = max(peak[1] - 15, 146)
+    pill_y = max(peak[1] - 15, 140)
 
-    leg_c = ["#111827", "#0E3A54", "#0284C7", "#38BDF8", "#7DD3FC"]
-    leg_svg = "".join(f'<rect x="{1040 + i * 18}" y="534" width="12" height="12" rx="2.5" fill="{c}"/>' for i, c in enumerate(leg_c))
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="568" viewBox="0 0 1200 568" role="img" aria-label="Mohammed Jabir Cyan Contribution Activity Panel">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="370" viewBox="0 0 1200 370" role="img" aria-label="Mohammed Jabir 90-Day Cyan Activity Telemetry">
   <defs>
-    <radialGradient id="cyanAura" cx="72%" cy="15%" r="60%">
-      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.16"/>
+    <radialGradient id="cyanAura" cx="72%" cy="18%" r="60%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.18"/>
       <stop offset="100%" stop-color="#07090D" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="cyanArea" x1="0" y1="0" x2="0" y2="1">
@@ -671,35 +803,42 @@ def build_activity_cyan_panel(m: dict) -> str:
       <stop offset="70%" stop-color="#0284C7" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#07090D" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="radarGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="85%" stop-color="#38BDF8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.55"/>
+    </linearGradient>
     <filter id="cyanGlow" x="-6%" y="-30%" width="112%" height="160%">
       <feGaussianBlur stdDeviation="3.4" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
+    <clipPath id="plotClip"><rect x="{x0}" y="{y0 - 16}" width="{pw}" height="{ph + 20}"/></clipPath>
     <style>
       .mono-xs {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; letter-spacing: 0.08em; }}
       .kpi {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 32px; font-weight: 700; fill: #F8FAFC; }}
       .sub {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 13px; fill: #64748B; }}
-      @keyframes pulseRing {{
-        0%, 100% {{ r: 9; opacity: 0.55; }}
-        50% {{ r: 16; opacity: 0.12; }}
-      }}
-      @keyframes glowBreath {{
-        0%, 100% {{ stroke-opacity: 1; }}
-        50% {{ stroke-opacity: 0.65; }}
-      }}
-      .ring {{ animation: pulseRing 2.2s ease-in-out infinite; }}
-      .spline {{ animation: glowBreath 3s ease-in-out infinite; }}
+      @keyframes sonar {{ 0% {{ r: 6; opacity: 0.85; }} 100% {{ r: 22; opacity: 0; }} }}
+      @keyframes radarSweep {{ 0% {{ transform: translateX(-80px); }} 100% {{ transform: translateX({pw + 80:.0f}px); }} }}
+      @keyframes traceDraw {{ 0% {{ stroke-dashoffset: 1; }} 22%, 88% {{ stroke-dashoffset: 0; }} 100% {{ stroke-dashoffset: -1; }} }}
+      .sonar1 {{ animation: sonar 2.4s ease-out 0s infinite; }}
+      .sonar2 {{ animation: sonar 2.4s ease-out 1.2s infinite; }}
+      .radar {{ animation: radarSweep 7s linear infinite; }}
+      .trace {{ stroke-dasharray: 1; stroke-dashoffset: 1; animation: traceDraw 8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }}
     </style>
   </defs>
 
-  <rect width="1200" height="568" rx="16" fill="#070C14"/>
-  <rect width="1200" height="568" rx="16" fill="url(#cyanAura)"/>
-  <rect x="0.75" y="0.75" width="1198.5" height="566.5" rx="15.5" fill="none" stroke="#16293D" stroke-width="1.2"/>
+  <rect width="1200" height="370" rx="16" fill="#070C14"/>
+  <rect width="1200" height="370" rx="16" fill="url(#cyanAura)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="368.5" rx="15.5" fill="none" stroke="#16293D" stroke-width="1.2"/>
 
-  <!-- Top Header -->
-  <text x="42" y="38" class="mono-xs" fill="#64748B">CONTRIBUTION ACTIVITY  ·  @MOHAMMEDJABIR18</text>
+  <!-- Header -->
+  <text x="42" y="38" class="mono-xs" fill="#64748B">CONTRIBUTION ACTIVITY  ·  @MOHAMMEDJABIR18  ·  90-DAY LIVE VELOCITY</text>
+  <circle cx="944" cy="34" r="3.5" fill="{GRN_3}">
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <text x="1156" y="38" text-anchor="end" class="mono-xs" fill="{CYN_3}">{m["total_year"]} / YEAR · LIVE TELEMETRY</text>
 
-  <!-- 4 Big KPIs -->
+  <!-- 4 Colored KPIs -->
   <text x="42" y="88" class="kpi" style="fill:{CYN_3}">{m["last90_total"]}</text>
   <text x="42" y="109" class="sub">contributions · last 90 days</text>
 
@@ -710,109 +849,83 @@ def build_activity_cyan_panel(m: dict) -> str:
   <text x="614" y="109" class="sub">best day · {m["best_label"]}</text>
 
   <text x="886" y="88" class="kpi" style="fill:{GRN_3}">{m["longest_streak"]}d</text>
-  <text x="886" y="109" class="sub">longest streak</text>
+  <text x="886" y="109" class="sub">longest streak ({m["longest_range"]})</text>
 
-  <!-- Gridlines & Spline -->
+  <!-- Gridlines + Sweeping Radar Band -->
   {''.join(glines)}
-  <path d="{area_d}" fill="url(#cyanArea)"/>
-  <path d="{line_d}" fill="none" stroke="{CYN_3}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#cyanGlow)" class="spline"/>
+  <g clip-path="url(#plotClip)">
+    <rect x="{x0}" y="{y0 - 16}" width="72" height="{ph + 20}" fill="url(#radarGrad)" class="radar"/>
+  </g>
 
-  <!-- Peak Halo & Callout Pill -->
-  <circle cx="{peak[0]:.1f}" cy="{peak[1]:.1f}" r="11" fill="{CYN_3}" class="ring"/>
+  <!-- Area + Base Spline + Animated pathLength=1 Trace + SMIL Riding Telemetry Orb -->
+  <path d="{area_d}" fill="url(#cyanArea)"/>
+  <path id="activityCurve" d="{line_d}" fill="none" stroke="{CYN_2}" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+  <path pathLength="1" d="{line_d}" fill="none" stroke="{CYN_3}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#cyanGlow)" class="trace"/>
+  <circle r="5" fill="#FFFFFF" stroke="{CYN_3}" stroke-width="2" filter="url(#cyanGlow)">
+    <animateMotion dur="7s" repeatCount="indefinite"><mpath href="#activityCurve"/></animateMotion>
+  </circle>
+
+  <!-- Dual Sonar Rings + Peak Pill -->
+  <circle cx="{peak[0]:.1f}" cy="{peak[1]:.1f}" r="6" fill="none" stroke="{CYN_3}" stroke-width="2" class="sonar1"/>
+  <circle cx="{peak[0]:.1f}" cy="{peak[1]:.1f}" r="6" fill="none" stroke="{RED_4}" stroke-width="1.5" class="sonar2"/>
   <circle cx="{peak[0]:.1f}" cy="{peak[1]:.1f}" r="5.5" fill="#070C14" stroke="{CYN_4}" stroke-width="2.5"/>
   <rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="190" height="30" rx="15" fill="#0A1929" stroke="#22577A" stroke-width="1.2"/>
   <text x="{pill_x + 95:.1f}" y="{pill_y + 19:.1f}" text-anchor="middle" class="mono-xs" fill="#E2E8F0">Peak · {m["best_label"]} · {m["best_count"]}</text>
 
   {''.join(m_ticks)}
-
-  <!-- 53-Week Heatmap Header & Grid -->
-  <text x="42" y="370" class="sub" fill="#E2E8F0"><tspan font-weight="700" fill="#F8FAFC">{m["total_year"]} contributions in the last year</tspan>  ·  longest streak {m["longest_streak"]} days ({m["longest_range"]})</text>
-  {''.join(hm_rects)}
-
-  <!-- Footer Legend -->
-  <text x="42" y="544" class="mono-xs" fill="#475569">MOHAMMEDJABIR.ME  ·  20% ELECTRIC CYAN TELEMETRY</text>
-  <text x="996" y="544" class="mono-xs" fill="#64748B">Less</text>
-  {leg_svg}
-  <text x="1136" y="544" class="mono-xs" fill="#94A3B8">More</text>
 </svg>'''
 
 
 # ---------------------------------------------------------------------------
-# 06. 3D ISOMETRIC CONTRIBUTION CITY ("The city I built this year" — Image 3!)
+# 06. 3D ISOMETRIC CONTRIBUTION CITY + SKYLINE DRONE ORB + PULSING BEACONS
 # ---------------------------------------------------------------------------
 def build_contribution_city(m: dict) -> str:
     weeks = m["weeks"]
-    # True isometric projection: x moves along weeks (53), y moves along weekday (0..6)
-    # Center the 53x7 diamond cleanly on the right-center canvas
-    tile_w = 13.4
-    tile_h = 6.7
-    origin_x = 342.0
-    origin_y = 148.0
+    tile_w, tile_h = 13.4, 6.7
+    origin_x, origin_y = 342.0, 148.0
 
     def iso(col: float, row: float, z: float = 0.0) -> tuple[float, float]:
-        sx = origin_x + (col - row) * tile_w * 0.96
-        sy = origin_y + (col + row) * tile_h * 0.72 - z
-        return sx, sy
+        return origin_x + (col - row) * tile_w * 0.96, origin_y + (col + row) * tile_h * 0.72 - z
 
-    # Base grid tiles first
     base_polys = []
     towers = []
     for wi, w in enumerate(weeks):
         for d in w["contributionDays"]:
             di = d["weekday"]
             cnt = d["contributionCount"]
-            p0 = iso(wi, di)
-            p1 = iso(wi + 1, di)
-            p2 = iso(wi + 1, di + 1)
-            p3 = iso(wi, di + 1)
-            pts_str = " ".join(f"{x:.1f},{y:.1f}" for x, y in (p0, p1, p2, p3))
-            base_polys.append(
-                f'<polygon points="{pts_str}" fill="#0A141A" stroke="#142C36" stroke-width="0.7"/>'
-            )
+            pts_str = " ".join(f"{x:.1f},{y:.1f}" for x, y in (iso(wi, di), iso(wi + 1, di), iso(wi + 1, di + 1), iso(wi, di + 1)))
+            base_polys.append(f'<polygon points="{pts_str}" fill="#0A141A" stroke="#142C36" stroke-width="0.7"/>')
             if cnt > 0:
-                # Non-linear architectural skyscraper height (clear dramatic Dubai skyline!)
                 h = 9.0 + math.pow(cnt, 0.72) * 7.2
-                # Locked 40% Green / 40% Red / 20% Cyan skyline coloring
                 if cnt >= 25:
-                    # Landmark peak towers: Signal Red skyscrapers + cyan roof beacon!
                     top_c, left_c, right_c, beacon = "#FB7185", "#E11D48", "#881337", True
                 elif cnt >= 10:
-                    # Mid-high towers: alternating Signal Red & Matrix Green
                     if (wi + di) % 2 == 0:
                         top_c, left_c, right_c, beacon = "#F43F5E", "#BE123C", "#7F1D1D", False
                     else:
                         top_c, left_c, right_c, beacon = "#56D364", "#26A641", "#0E4429", False
                 elif cnt >= 4:
-                    # Everyday active towers: Matrix Green
                     top_c, left_c, right_c, beacon = "#39D353", "#1F883D", "#0E4429", False
                 else:
-                    # Subtle low-rise cyan-tinted blocks (20% cyan accent!)
                     top_c, left_c, right_c, beacon = "#38BDF8", "#0284C7", "#0C4A6E", False
 
-                # Shrink tower footprint slightly inside tile for crisp architectural gaps
                 pad = 0.10
-                b0 = iso(wi + pad, di + pad, 0)
-                b1 = iso(wi + 1 - pad, di + pad, 0)
-                b2 = iso(wi + 1 - pad, di + 1 - pad, 0)
-                b3 = iso(wi + pad, di + 1 - pad, 0)
-                t0 = iso(wi + pad, di + pad, h)
-                t1 = iso(wi + 1 - pad, di + pad, h)
-                t2 = iso(wi + 1 - pad, di + 1 - pad, h)
-                t3 = iso(wi + pad, di + 1 - pad, h)
+                b0, b1, b2, b3 = iso(wi + pad, di + pad, 0), iso(wi + 1 - pad, di + pad, 0), iso(wi + 1 - pad, di + 1 - pad, 0), iso(wi + pad, di + 1 - pad, 0)
+                t0, t1, t2, t3 = iso(wi + pad, di + pad, h), iso(wi + 1 - pad, di + pad, h), iso(wi + 1 - pad, di + 1 - pad, h), iso(wi + pad, di + 1 - pad, h)
 
                 top_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (t0, t1, t2, t3))
                 left_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (t3, t2, b2, b3))
                 right_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (t2, t1, b1, b2))
 
-                cx_top = (t0[0] + t2[0]) / 2.0
-                cy_top = (t0[1] + t2[1]) / 2.0
+                cx_top, cy_top = (t0[0] + t2[0]) / 2.0, (t0[1] + t2[1]) / 2.0
                 beacon_svg = (
                     f'<circle cx="{cx_top:.1f}" cy="{cy_top:.1f}" r="3.2" fill="#7DD3FC" class="beacon"/>'
+                    f'<circle cx="{cx_top:.1f}" cy="{cy_top:.1f}" r="6" fill="none" stroke="#38BDF8" stroke-width="1.2" class="b-ring"/>'
                     if beacon else ""
                 )
-                delay = (wi * 0.03 + di * 0.04)
+                delay = (wi * 0.05 + di * 0.06)
                 towers.append((
-                    wi + di,  # Painter's algorithm depth key (back -> front!)
+                    wi + di,
                     f'<g class="tower" style="animation-delay:{delay:.2f}s">'
                     f'<polygon points="{left_pts}" fill="{left_c}"/>'
                     f'<polygon points="{right_pts}" fill="{right_c}"/>'
@@ -822,7 +935,7 @@ def build_contribution_city(m: dict) -> str:
                 ))
 
     towers.sort(key=lambda item: item[0])
-    tower_svg = "".join(t[1] for t in towers)
+    s0, s1 = iso(0, 0, 82), iso(52, 6, 82)
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="476" viewBox="0 0 1200 476" role="img" aria-label="The City I Built This Year — 3D Isometric Contribution City">
   <defs>
@@ -831,21 +944,20 @@ def build_contribution_city(m: dict) -> str:
       <stop offset="55%" stop-color="#082F49" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#07090D" stop-opacity="1"/>
     </radialGradient>
+    <filter id="droneG" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
     <style>
       .eyebrow {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11.5px; letter-spacing: 0.16em; fill: #38BDF8; }}
       .big {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 48px; font-weight: 800; fill: #F8FAFC; }}
       .sub {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 14px; fill: #94A3B8; }}
       .stat {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 13px; fill: #CBD5E1; }}
-      @keyframes beaconPulse {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.25; }}
-      }}
-      @keyframes towerBreath {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.88; }}
-      }}
-      .beacon {{ animation: beaconPulse 1.8s ease-in-out infinite; }}
-      .tower {{ animation: towerBreath 5s ease-in-out infinite; }}
+      @keyframes beaconPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.2; }} }}
+      @keyframes ringOut {{ 0% {{ r: 3; opacity: 0.9; }} 100% {{ r: 12; opacity: 0; }} }}
+      @keyframes cityWave {{ 0%, 100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-4px); }} }}
+      .beacon {{ animation: beaconPulse 1.6s ease-in-out infinite; }}
+      .b-ring {{ animation: ringOut 2.2s ease-out infinite; }}
+      .tower {{ animation: cityWave 4.8s ease-in-out infinite; }}
     </style>
   </defs>
 
@@ -853,39 +965,43 @@ def build_contribution_city(m: dict) -> str:
   <rect width="1200" height="476" rx="16" fill="url(#cityGlow)"/>
   <rect x="0.75" y="0.75" width="1198.5" height="474.5" rx="15.5" fill="none" stroke="#163038" stroke-width="1.2"/>
 
-  <!-- Left Architectural HUD -->
   <text x="46" y="54" class="eyebrow">CONTRIBUTION CITY · THE CITY I BUILT THIS YEAR</text>
   <text x="46" y="114" class="big">{m["total_year"]}</text>
   <text x="46" y="140" class="sub">contributions in the last year</text>
 
   <rect x="46" y="168" width="10" height="10" rx="2" fill="{GRN_3}"/>
   <text x="64" y="177" class="stat">{m["active_year"]} active days</text>
-
   <rect x="46" y="196" width="10" height="10" rx="2" fill="{RED_3}"/>
   <text x="64" y="205" class="stat">Busiest day: {m["best_count"]} ({m["best_label"]})</text>
-
   <rect x="46" y="224" width="10" height="10" rx="2" fill="{CYN_3}"/>
   <text x="64" y="233" class="stat">Longest streak: {m["longest_streak"]} days</text>
 
-  <!-- 3D Isometric Skyline -->
   {''.join(base_polys)}
-  {tower_svg}
+  {''.join(t[1] for t in towers)}
 
-  <!-- Bottom Attribution -->
+  <!-- SMIL Atmospheric Dual Skyline Drone Orbs (Cyan + Counter-Patrol Signal Red) -->
+  <path id="skyTrack" d="M {s0[0]:.1f} {s0[1]:.1f} Q 680 118 {s1[0]:.1f} {s1[1]:.1f}" fill="none" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="1.2" stroke-dasharray="4 6"/>
+  <path id="skyTrackRev" d="M {s1[0]:.1f} {s1[1] + 24:.1f} Q 640 215 {s0[0]:.1f} {s0[1] + 28:.1f}" fill="none" stroke="#F43F5E" stroke-opacity="0.14" stroke-width="1.1" stroke-dasharray="3 7"/>
+  <circle r="4.5" fill="#7DD3FC" filter="url(#droneG)">
+    <animateMotion dur="8.5s" repeatCount="indefinite"><mpath href="#skyTrack"/></animateMotion>
+  </circle>
+  <circle r="3.8" fill="#FB7185" filter="url(#droneG)">
+    <animateMotion dur="11s" repeatCount="indefinite"><mpath href="#skyTrackRev"/></animateMotion>
+  </circle>
+
   <text x="46" y="438" class="stat" fill="#39D353">@mohammedjabir18</text>
   <text x="46" y="456" class="eyebrow" fill="#475569" font-size="10">3D ISOMETRIC ENGINE · 40% RED / 40% GREEN / 20% CYAN</text>
 </svg>'''
 
 
 # ---------------------------------------------------------------------------
-# 07. CHOREOGRAPHED LIVE SVG SPACE SHOOTER ON REAL CONTRIB GRID (Video 3 Style!)
+# 07. SPACE SHOOTER ARCADE + CRT SCANLINE OVERLAY (Video 3 Style!)
 # ---------------------------------------------------------------------------
 def build_space_shooter_contrib(m: dict) -> str:
     weeks = m["weeks"]
     gx0, gy0, cell, gap = 74.0, 74.0, 15.0, 5.2
     step = cell + gap
 
-    # Pick 6 real active columns spread cleanly across the 53 weeks for our choreographed laser sweep
     target_specs = []
     buckets = [(4, 12), (13, 22), (23, 32), (33, 41), (42, 48), (49, 52)]
     for lo, hi in buckets:
@@ -893,20 +1009,15 @@ def build_space_shooter_contrib(m: dict) -> str:
         for wi in range(lo, min(hi + 1, len(weeks))):
             for d in weeks[wi]["contributionDays"]:
                 if d["contributionCount"] > best_cnt:
-                    best_cnt = d["contributionCount"]
-                    best_col = wi
-                    best_day = d["weekday"]
+                    best_cnt, best_col, best_day = d["contributionCount"], wi, d["weekday"]
         target_specs.append((best_col, best_day, max(1, best_cnt)))
 
     target_map = {(wi, di): idx for idx, (wi, di, _) in enumerate(target_specs)}
-
     grid_rects = []
     for wi, w in enumerate(weeks):
         for d in w["contributionDays"]:
-            di = d["weekday"]
-            cnt = d["contributionCount"]
-            x = gx0 + wi * step
-            y = gy0 + di * step
+            di, cnt = d["weekday"], d["contributionCount"]
+            x, y = gx0 + wi * step, gy0 + di * step
             if cnt <= 0:
                 fill = "#121620"
             elif cnt <= 3:
@@ -918,73 +1029,46 @@ def build_space_shooter_contrib(m: dict) -> str:
             else:
                 fill = RED_4
             extra_cls = f' class="hit-{target_map[(wi, di)]}"' if (wi, di) in target_map else ""
-            grid_rects.append(
-                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell}" height="{cell}" rx="2.5" fill="{fill}"{extra_cls}/>'
-            )
+            grid_rects.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell}" height="{cell}" rx="2.5" fill="{fill}"{extra_cls}/>')
 
-    # Ship X keyframes gliding cleanly under each of the 6 real target columns over a 15s loop!
     ship_xs = [gx0 + wi * step + cell / 2.0 for wi, _, _ in target_specs]
     ship_kf = (
-        f"0% {{ transform: translateX({ship_xs[0]:.1f}px); }}\n"
-        f"12% {{ transform: translateX({ship_xs[0]:.1f}px); }}\n"
-        f"24% {{ transform: translateX({ship_xs[1]:.1f}px); }}\n"
-        f"30% {{ transform: translateX({ship_xs[1]:.1f}px); }}\n"
-        f"42% {{ transform: translateX({ship_xs[2]:.1f}px); }}\n"
-        f"48% {{ transform: translateX({ship_xs[2]:.1f}px); }}\n"
-        f"60% {{ transform: translateX({ship_xs[3]:.1f}px); }}\n"
-        f"66% {{ transform: translateX({ship_xs[3]:.1f}px); }}\n"
-        f"78% {{ transform: translateX({ship_xs[4]:.1f}px); }}\n"
-        f"84% {{ transform: translateX({ship_xs[4]:.1f}px); }}\n"
-        f"93% {{ transform: translateX({ship_xs[5]:.1f}px); }}\n"
-        f"100% {{ transform: translateX({ship_xs[0]:.1f}px); }}"
+        f"0% {{ transform: translateX({ship_xs[0]:.1f}px); }} 12% {{ transform: translateX({ship_xs[0]:.1f}px); }} "
+        f"24% {{ transform: translateX({ship_xs[1]:.1f}px); }} 30% {{ transform: translateX({ship_xs[1]:.1f}px); }} "
+        f"42% {{ transform: translateX({ship_xs[2]:.1f}px); }} 48% {{ transform: translateX({ship_xs[2]:.1f}px); }} "
+        f"60% {{ transform: translateX({ship_xs[3]:.1f}px); }} 66% {{ transform: translateX({ship_xs[3]:.1f}px); }} "
+        f"78% {{ transform: translateX({ship_xs[4]:.1f}px); }} 84% {{ transform: translateX({ship_xs[4]:.1f}px); }} "
+        f"93% {{ transform: translateX({ship_xs[5]:.1f}px); }} 100% {{ transform: translateX({ship_xs[0]:.1f}px); }}"
     )
 
-    # Laser shots & hit explosions synced to the 6 pause windows (6%, 26%, 44%, 62%, 80%, 95%)
     fire_pcts = [6, 26, 44, 62, 80, 95]
-    laser_css = []
-    laser_els = []
-    hit_css = []
+    laser_css, laser_els, hit_css = [], [], []
     for idx, ((wi, di, _), fp) in enumerate(zip(target_specs, fire_pcts)):
-        tx = gx0 + wi * step + cell / 2.0
-        ty = gy0 + di * step + cell / 2.0
-        ship_top_y = 228.0
+        tx, ty = gx0 + wi * step + cell / 2.0, gy0 + di * step + cell / 2.0
         l_col = RED_4 if idx % 2 == 0 else CYN_3
         laser_css.append(
-            f"@keyframes laser{idx} {{"
-            f"0%, {max(0, fp - 2)}% {{ opacity: 0; }}"
-            f"{fp}% {{ opacity: 1; }}"
-            f"{min(99, fp + 4)}% {{ opacity: 0; }}"
-            f"100% {{ opacity: 0; }}}}"
+            f"@keyframes laser{idx} {{ 0%, {max(0, fp - 2)}% {{ opacity: 0; }} {fp}% {{ opacity: 1; }} {min(99, fp + 4)}% {{ opacity: 0; }} 100% {{ opacity: 0; }} }}"
             f".lz-{idx} {{ opacity: 0; animation: laser{idx} 15s linear infinite; }}"
         )
         hit_css.append(
-            f"@keyframes hit{idx} {{"
-            f"0%, {fp}% {{ fill-opacity: 1; }}"
-            f"{min(99, fp + 2)}% {{ fill: #FFFFFF; fill-opacity: 1; }}"
-            f"{min(99, fp + 6)}% {{ fill: #38BDF8; fill-opacity: 0.25; }}"
-            f"98% {{ fill-opacity: 0.25; }} 100% {{ fill-opacity: 1; }}}}"
+            f"@keyframes hit{idx} {{ 0%, {fp}% {{ fill-opacity: 1; }} {min(99, fp + 2)}% {{ fill: #FFFFFF; fill-opacity: 1; }} {min(99, fp + 6)}% {{ fill: #38BDF8; fill-opacity: 0.25; }} 98% {{ fill-opacity: 0.25; }} 100% {{ fill-opacity: 1; }} }}"
             f".hit-{idx} {{ animation: hit{idx} 15s linear infinite; }}"
         )
         laser_els.append(
             f'<g class="lz-{idx}">'
-            f'<line x1="{tx:.1f}" y1="{ship_top_y:.1f}" x2="{tx:.1f}" y2="{ty:.1f}" stroke="{l_col}" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round"/>'
-            f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="10" fill="none" stroke="{RED_4}" stroke-width="2"/>'
-            f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="4" fill="#FFFFFF"/>'
+            f'<line x1="{tx:.1f}" y1="228" x2="{tx:.1f}" y2="{ty:.1f}" stroke="{l_col}" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round"/>'
+            f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="11" fill="none" stroke="{RED_4}" stroke-width="2"/>'
+            f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="4.5" fill="#FFFFFF"/>'
             f'</g>'
         )
 
-    # Stepped live SCORE counter synced with each laser hit
     tot = m["total_year"]
     scores = [27, 145, 289, 462, 644, tot]
-    score_css = []
-    score_els = []
     windows = [(0, 24), (24, 42), (42, 60), (60, 78), (78, 93), (93, 100)]
+    score_css, score_els = [], []
     for idx, (sc, (a, b)) in enumerate(zip(scores, windows)):
         score_css.append(
-            f"@keyframes sc{idx} {{"
-            f"0%, {max(0, a - 0.1):.1f}% {{ opacity: 0; }}"
-            f"{a:.1f}%, {b - 0.2:.1f}% {{ opacity: 1; }}"
-            f"{b:.1f}%, 100% {{ opacity: 0; }}}}"
+            f"@keyframes sc{idx} {{ 0%, {max(0, a - 0.1):.1f}% {{ opacity: 0; }} {a:.1f}%, {b - 0.2:.1f}% {{ opacity: 1; }} {b:.1f}%, 100% {{ opacity: 0; }} }}"
             f".sc-{idx} {{ opacity: 0; animation: sc{idx} 15s steps(1) infinite; }}"
         )
         score_els.append(f'<text x="980" y="294" text-anchor="end" class="score sc-{idx}">SCORE {sc:03d}</text>')
@@ -994,18 +1078,21 @@ def build_space_shooter_contrib(m: dict) -> str:
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="318" viewBox="0 0 1200 318" role="img" aria-label="Space Shooter Live Contribution Arcade">
   <defs>
+    <linearGradient id="crtBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="arcadeClip"><rect x="1" y="49" width="1198" height="220"/></clipPath>
     <style>
       .mono-xs {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; letter-spacing: 0.12em; }}
       .score {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; fill: #F8FAFC; }}
-      @keyframes shipMove {{
-        {ship_kf}
-      }}
-      @keyframes thruster {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.35; }}
-      }}
+      @keyframes shipMove {{ {ship_kf} }}
+      @keyframes thruster {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.3; }} }}
+      @keyframes crtMove {{ 0% {{ transform: translateY(-20px); }} 100% {{ transform: translateY(240px); }} }}
       .ship {{ animation: shipMove 15s ease-in-out infinite; }}
-      .thruster {{ animation: thruster 0.35s linear infinite; }}
+      .thruster {{ animation: thruster 0.3s linear infinite; }}
+      .crt {{ animation: crtMove 6s linear infinite; }}
       {''.join(laser_css)}
       {''.join(hit_css)}
       {''.join(score_css)}
@@ -1015,7 +1102,6 @@ def build_space_shooter_contrib(m: dict) -> str:
   <rect width="1200" height="318" rx="14" fill="#07090D"/>
   <rect x="0.75" y="0.75" width="1198.5" height="316.5" rx="13.5" fill="none" stroke="{BORDER}" stroke-width="1.2"/>
 
-  <!-- Arcade Header Bar -->
   <circle cx="34" cy="30" r="4.5" fill="{RED_3}"/>
   <circle cx="50" cy="30" r="4.5" fill="{GRN_3}"/>
   <circle cx="66" cy="30" r="4.5" fill="{CYN_3}"/>
@@ -1023,33 +1109,28 @@ def build_space_shooter_contrib(m: dict) -> str:
   <text x="1164" y="34" text-anchor="end" class="mono-xs" fill="#64748B">@MOHAMMEDJABIR18 · LIVE SVG</text>
   <line x1="26" y1="48" x2="1174" y2="48" stroke="#161C26" stroke-width="1"/>
 
-  <!-- Weekday Labels -->
   <text x="30" y="102" class="mono-xs" fill="#475569">MON</text>
   <text x="30" y="142" class="mono-xs" fill="#475569">WED</text>
   <text x="30" y="182" class="mono-xs" fill="#475569">FRI</text>
 
-  <!-- Real 53-Week Grid -->
   {''.join(grid_rects)}
-
-  <!-- Laser Shots & Target Bursts -->
   {''.join(laser_els)}
 
-  <!-- Animated Pixel Spaceship (Glides across X axis!) -->
   <g class="ship">
-    <!-- Nose & Hull -->
     <rect x="-4" y="226" width="8" height="6" rx="1" fill="#F8FAFC"/>
     <rect x="-12" y="232" width="24" height="8" rx="1.5" fill="#E2E8F0"/>
     <rect x="-20" y="240" width="40" height="9" rx="2" fill="#CBD5E1"/>
-    <!-- Red Cannon Pods & Cyan Cockpit -->
     <rect x="-20" y="236" width="6" height="10" rx="1" fill="{RED_3}"/>
     <rect x="14" y="236" width="6" height="10" rx="1" fill="{RED_3}"/>
     <rect x="-5" y="238" width="10" height="6" rx="1.5" fill="{CYN_3}"/>
-    <!-- Animated Thrusters -->
     <rect x="-12" y="250" width="5" height="7" rx="1" fill="{GRN_3}" class="thruster"/>
     <rect x="7" y="250" width="5" height="7" rx="1" fill="{CYN_3}" class="thruster"/>
   </g>
 
-  <!-- Footer HUD -->
+  <g clip-path="url(#arcadeClip)">
+    <rect x="1" y="49" width="1198" height="18" fill="url(#crtBar)" class="crt"/>
+  </g>
+
   <line x1="26" y1="270" x2="1174" y2="270" stroke="#161C26" stroke-width="1"/>
   <rect x="30" y="283" width="10" height="10" rx="2" fill="{RED_3}"/>
   <text x="48" y="293" class="mono-xs" fill="#64748B">GITHUB GRAPHQL  ·  OP-SHIP 2027  ·  6 LIVE TARGETS</text>
@@ -1061,9 +1142,9 @@ def build_space_shooter_contrib(m: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 08. 6 CLICKABLE PROJECT CARDS (2x3 Grid — Video 1 & 2 Project Style)
+# 08. 6 CLICKABLE PROJECT CARDS WITH SMIL GLASS SHIMMER + ARROW NUDGE
 # ---------------------------------------------------------------------------
-def build_project_card(slug: str, title: str, subtitle: str, desc1: str, desc2: str, tags: list[str], accent: str, badge: str) -> str:
+def build_project_card(idx: int, title: str, subtitle: str, desc1: str, desc2: str, tags: list[str], accent: str, badge: str) -> str:
     tag_svg = []
     tx = 24
     for tg in tags:
@@ -1073,88 +1154,122 @@ def build_project_card(slug: str, title: str, subtitle: str, desc1: str, desc2: 
             f'<text x="{tx + tw / 2:.1f}" y="153" text-anchor="middle" class="tag">{escape(tg)}</text>'
         )
         tx += tw + 8
+    dur = 5.5 + idx * 0.6
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="584" height="182" viewBox="0 0 584 182" role="img" aria-label="{escape(title)}">
   <defs>
+    <linearGradient id="cShim{idx}" x1="-60%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="{accent}" stop-opacity="0"/>
+      <stop offset="50%" stop-color="{accent}" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="{accent}" stop-opacity="0"/>
+      <animate attributeName="x1" values="-60%;150%" dur="{dur:.1f}s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;210%" dur="{dur:.1f}s" repeatCount="indefinite"/>
+    </linearGradient>
+    <clipPath id="cc{idx}"><rect width="584" height="182" rx="12"/></clipPath>
     <style>
       .title {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 17px; font-weight: 700; fill: #F8FAFC; }}
       .sub {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; fill: #64748B; }}
       .desc {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 12.8px; fill: #CBD5E1; }}
       .tag {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 10.5px; fill: #94A3B8; }}
       .arrow {{ font-family: ui-monospace, SFMono-Regular, monospace; font-size: 16px; fill: {accent}; }}
-      @keyframes liveDot {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.3; }} }}
-      .ld {{ animation: liveDot 2.4s ease-in-out infinite; }}
+      @keyframes liveDot {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.28; }} }}
+      @keyframes nudge {{ 0%, 100% {{ transform: translate(0px, 0px); }} 50% {{ transform: translate(3px, -3px); }} }}
+      @keyframes edgeOrbit {{ 0% {{ stroke-dashoffset: 1; }} 100% {{ stroke-dashoffset: 0; }} }}
+      .ld {{ animation: liveDot 2.2s ease-in-out infinite; }}
+      .arr {{ animation: nudge 2.4s ease-in-out infinite; }}
+      .orbit {{ stroke-dasharray: 0.16 0.84; animation: edgeOrbit {dur + 1.2:.1f}s linear infinite; }}
     </style>
   </defs>
-  <rect width="584" height="182" rx="12" fill="{CARD}"/>
+  <g clip-path="url(#cc{idx})">
+    <rect width="584" height="182" fill="{CARD}"/>
+    <rect width="584" height="182" fill="url(#cShim{idx})"/>
+  </g>
   <rect x="0.75" y="0.75" width="582.5" height="180.5" rx="11.5" fill="none" stroke="{BORDER}" stroke-width="1.2"/>
-  <rect x="24" y="1" width="110" height="2.5" rx="1" fill="{accent}"/>
+  <rect pathLength="1" x="0.75" y="0.75" width="582.5" height="180.5" rx="11.5" fill="none" stroke="{accent}" stroke-width="1.8" stroke-opacity="0.82" class="orbit"/>
+  <rect x="24" y="1" width="120" height="2.5" rx="1" fill="{accent}"/>
 
-  <!-- Square Icon + Title + Live Badge -->
   <rect x="24" y="24" width="12" height="12" rx="2.5" fill="{accent}" class="ld"/>
   <text x="46" y="35" class="title">{escape(title)}</text>
   <rect x="466" y="19" width="94" height="22" rx="11" fill="#121822" stroke="{accent}" stroke-opacity="0.45" stroke-width="1"/>
-  <text x="513" y="34" text-anchor="middle" class="sub" fill="{accent}">{escape(badge)}</text>
+  <text x="513" y="34" text-anchor="middle" class="sub" style="fill:{accent}">{escape(badge)}</text>
 
   <text x="24" y="58" class="sub">{escape(subtitle)}</text>
   <text x="24" y="90" class="desc">{escape(desc1)}</text>
   <text x="24" y="110" class="desc">{escape(desc2)}</text>
 
   {''.join(tag_svg)}
-  <text x="554" y="154" text-anchor="end" class="arrow">↗</text>
+  <g class="arr"><text x="554" y="154" text-anchor="end" class="arrow">↗</text></g>
 </svg>'''
 
 
 # ---------------------------------------------------------------------------
-# 09. 4 CLICKABLE PIXEL-ICON CTA BUTTONS + ANIMATED `git push` FOOTER
+# 09. 4 CLICKABLE CTA BUTTONS WITH CYCLING PIXEL CORNERS + SHIMMER
 # ---------------------------------------------------------------------------
-def build_cta_button(label: str, handle: str, accent: str) -> str:
+def build_cta_button(idx: int, label: str, handle: str, accent: str) -> str:
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="284" height="68" viewBox="0 0 284 68" role="img" aria-label="{escape(label)}">
   <defs>
+    <linearGradient id="bShim{idx}" x1="-60%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="{accent}" stop-opacity="0"/>
+      <stop offset="50%" stop-color="{accent}" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="{accent}" stop-opacity="0"/>
+      <animate attributeName="x1" values="-60%;150%" dur="{4.2 + idx * 0.5:.1f}s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;210%" dur="{4.2 + idx * 0.5:.1f}s" repeatCount="indefinite"/>
+    </linearGradient>
+    <clipPath id="bc{idx}"><rect width="284" height="68" rx="12"/></clipPath>
     <style>
       .lbl {{ font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 16px; font-weight: 700; fill: #F8FAFC; }}
       .sub {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; fill: #94A3B8; }}
-      @keyframes p {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.4; }} }}
-      .sq {{ animation: p 2.6s ease-in-out infinite; }}
+      @keyframes cyc {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.25; }} }}
+      @keyframes nudge {{ 0%, 100% {{ transform: translate(0, 0); }} 50% {{ transform: translate(3px, -2px); }} }}
+      @keyframes btnOrbit {{ 0% {{ stroke-dashoffset: 1; }} 100% {{ stroke-dashoffset: 0; }} }}
+      .s1 {{ animation: cyc 2.0s ease-in-out 0.0s infinite; }}
+      .s2 {{ animation: cyc 2.0s ease-in-out 0.5s infinite; }}
+      .s3 {{ animation: cyc 2.0s ease-in-out 1.0s infinite; }}
+      .s4 {{ animation: cyc 2.0s ease-in-out 1.5s infinite; }}
+      .arr {{ animation: nudge 2.2s ease-in-out infinite; }}
+      .borb {{ stroke-dasharray: 0.20 0.80; animation: btnOrbit {4.6 + idx * 0.6:.1f}s linear infinite; }}
     </style>
   </defs>
-  <rect width="284" height="68" rx="12" fill="{CARD}"/>
+  <g clip-path="url(#bc{idx})">
+    <rect width="284" height="68" fill="{CARD}"/>
+    <rect width="284" height="68" fill="url(#bShim{idx})"/>
+  </g>
   <rect x="0.75" y="0.75" width="282.5" height="66.5" rx="11.5" fill="none" stroke="{BORDER}" stroke-width="1.2"/>
-  <rect x="18" y="18" width="12" height="12" rx="2.5" fill="{accent}" class="sq"/>
-  <rect x="33" y="18" width="12" height="12" rx="2.5" fill="{accent}" fill-opacity="0.35"/>
-  <rect x="18" y="33" width="12" height="12" rx="2.5" fill="{accent}" fill-opacity="0.35"/>
-  <rect x="33" y="33" width="12" height="12" rx="2.5" fill="{accent}"/>
+  <rect pathLength="1" x="0.75" y="0.75" width="282.5" height="66.5" rx="11.5" fill="none" stroke="{accent}" stroke-width="1.7" stroke-opacity="0.78" class="borb"/>
+  <rect x="18" y="18" width="12" height="12" rx="2.5" fill="{accent}" class="s1"/>
+  <rect x="33" y="18" width="12" height="12" rx="2.5" fill="{accent}" class="s2"/>
+  <rect x="33" y="33" width="12" height="12" rx="2.5" fill="{accent}" class="s3"/>
+  <rect x="18" y="33" width="12" height="12" rx="2.5" fill="{accent}" class="s4"/>
   <text x="60" y="32" class="lbl">{escape(label)}</text>
   <text x="60" y="50" class="sub">{escape(handle)}</text>
-  <text x="256" y="40" text-anchor="end" font-family="monospace" font-size="18" fill="{accent}">↗</text>
+  <g class="arr"><text x="256" y="40" text-anchor="end" font-family="monospace" font-size="18" fill="{accent}">↗</text></g>
 </svg>'''
 
 
+# ---------------------------------------------------------------------------
+# 10. ANIMATED `git push origin main` TERMINAL FOOTER
+# ---------------------------------------------------------------------------
 def build_git_push_footer(m: dict) -> str:
-    # 52 animated progress squares cycling 40% Red -> 40% Green -> 20% Cyan!
     squares = []
     for i in range(52):
         x = 34 + i * 16.4
-        if i < 21:
-            col = RED_3 if i % 2 == 0 else RED_4
-        elif i < 42:
-            col = GRN_3 if i % 2 == 0 else GRN_4
-        else:
-            col = CYN_3
+        col = (RED_3 if i % 2 == 0 else RED_4) if i < 21 else ((GRN_3 if i % 2 == 0 else GRN_4) if i < 42 else CYN_3)
         delay = i * 0.045
         squares.append(
             f'<rect x="{x:.1f}" y="72" width="11.5" height="11.5" rx="2.5" fill="{col}" class="psq" style="animation-delay:{delay:.2f}s"/>'
         )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="132" viewBox="0 0 1200 132" role="img" aria-label="git push origin main — Everything up-to-date">
   <defs>
+    <filter id="pktG" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
     <style>
       .mono {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 13px; }}
       .xs {{ font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; fill: #64748B; }}
-      @keyframes wave {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.3; }}
-      }}
-      .psq {{ animation: wave 2.8s ease-in-out infinite; }}
+      @keyframes wave {{ 0%, 100% {{ opacity: 1; transform: scale(1); }} 50% {{ opacity: 0.25; transform: scale(0.85); }} }}
+      @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
+      .psq {{ transform-box: fill-box; transform-origin: center; animation: wave 2.6s ease-in-out infinite; }}
+      .cur {{ animation: blink 1s steps(1) infinite; }}
     </style>
   </defs>
   <rect width="1200" height="132" rx="14" fill="{CARD}"/>
@@ -1162,9 +1277,14 @@ def build_git_push_footer(m: dict) -> str:
 
   <text x="34" y="34" class="mono" fill="{CYN_3}">$</text>
   <text x="50" y="34" class="mono" fill="#F8FAFC" font-weight="600">git push origin main</text>
+  <rect x="218" y="22" width="7" height="14" rx="1" fill="{GRN_3}" class="cur"/>
   <text x="34" y="56" class="xs">Writing objects: 100% ({m["total_year"]}/{m["total_year"]}), done.  ·  Zero daily bot spam</text>
 
   {''.join(squares)}
+  <path id="pushTrack" d="M 38 77.7 L 882 77.7" fill="none"/>
+  <circle r="4.2" fill="#FFFFFF" filter="url(#pktG)">
+    <animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#pushTrack"/></animateMotion>
+  </circle>
   <text x="1164" y="82" text-anchor="end" class="mono" fill="{GRN_3}">Everything up-to-date</text>
 
   <text x="34" y="112" class="xs" fill="#94A3B8">MOHAMMEDJABIR.ME  ·  OPEN IMMEDIATELY (REMOTE / UAE RELOCATION)  ·  DUBAI / ABU DHABI</text>
@@ -1190,50 +1310,50 @@ def main():
         "contribution-city.svg": build_contribution_city(m),
         "space-shooter-contrib.svg": build_space_shooter_contrib(m),
         "proj-bitbond.svg": build_project_card(
-            "bitbond", "BitBond IT LLC", "bitbondit.com · Abu Dhabi, UAE",
+            0, "BitBond IT LLC", "bitbondit.com · Abu Dhabi, UAE",
             "Live commercial web platform & interactive CCTV, cabling & rack",
             "Project Estimator wired to Google Sheets + instant SMTP lead alerts.",
             ["live-client", "abu-dhabi", "next.js", "cloudflare"], GRN_3, "LIVE CLIENT"
         ),
         "proj-tabby.svg": build_project_card(
-            "tabby", "tabby-mcp-server", "MohammedJabir18/tabby-mcp-server",
+            1, "tabby-mcp-server", "MohammedJabir18/tabby-mcp-server",
             "Open-source zero-dependency MCP server for UAE/GCC Tabby BNPL",
             "4-installment plans (AED, SAR, KWD, BHD, USD) with offline sandbox.",
             ["mcp", "uae-fintech", "typescript", "mit"], RED_3, "OPEN SOURCE"
         ),
         "proj-casestudies.svg": build_project_card(
-            "casestudies", "engineering-case-studies", "MohammedJabir18/engineering-case-studies",
+            2, "engineering-case-studies", "MohammedJabir18/engineering-case-studies",
             "Code-free architecture showcase of 6 AI-assisted builds: CUBIX ERP",
             "(UAE PINT-AE), Greenara Field PWA, NexApply, BitBond, Lintel & BillZen.",
             ["uae-pint-ae", "architecture", "ai-native", "archify"], CYN_3, "6 SYSTEMS"
         ),
         "proj-billzen.svg": build_project_card(
-            "billzen", "BillZen", "MohammedJabir18/BillZen",
+            3, "BillZen", "MohammedJabir18/BillZen",
             "Offline-first company cashbook for India & 6 GCC markets (AED/SAR/",
             "KWD/BHD/OMR, EN/ML/AR RTL) with Cloudflare Edge sync.",
             ["gcc", "arabic-rtl", "cloudflare", "open-source"], GRN_3, "OPEN SOURCE"
         ),
         "proj-spendly.svg": build_project_card(
-            "spendly", "Spendly", "MohammedJabir18/Spendly-distribution",
+            4, "Spendly", "MohammedJabir18/Spendly-distribution",
             "Offline-first Android cashbook built via AI-assisted engineering",
             "supporting 6 GCC currencies (3-decimal safe) with signed APK releases.",
             ["android", "gcc-currencies", "rtl", "releases"], RED_3, "APK RELEASES"
         ),
         "proj-villasol.svg": build_project_card(
-            "villasol", "villa-sol-3d", "MohammedJabir18/villa-sol-3d",
+            5, "villa-sol-3d", "MohammedJabir18/villa-sol-3d",
             "Interactive WebGL2 + Blender MCP R&D lab experiment optimizing",
             "an architectural 3D villa scene (11 -> 60 FPS) on Cloudflare Pages.",
             ["blender-mcp", "webgl2", "r&d-lab", "60-fps"], CYN_3, "LIVE 3D DEMO"
         ),
-        "cta-portfolio.svg": build_cta_button("Portfolio", "mohammedjabir.me", RED_3),
-        "cta-linkedin.svg": build_cta_button("LinkedIn", "in/mohammed--jabir", CYN_3),
-        "cta-x.svg": build_cta_button("X / Twitter", "@mohammedjabir__", GRN_3),
-        "cta-email.svg": build_cta_button("Hire / Email", "jabirahmedz111@gmail.com", RED_3),
+        "cta-portfolio.svg": build_cta_button(0, "Portfolio", "mohammedjabir.me", RED_3),
+        "cta-linkedin.svg": build_cta_button(1, "LinkedIn", "in/mohammed--jabir", CYN_3),
+        "cta-x.svg": build_cta_button(2, "X / Twitter", "@mohammedjabir__", GRN_3),
+        "cta-email.svg": build_cta_button(3, "Hire / Email", "jabirahmedz111@gmail.com", RED_3),
         "git-push-footer.svg": build_git_push_footer(m),
     }
 
     for fname, svg in outputs.items():
-        ET.fromstring(svg.encode("utf-8"))  # Strict XML validation!
+        ET.fromstring(svg.encode("utf-8"))
         out_path = ASSETS / fname
         out_path.write_text(svg, encoding="utf-8")
         print(f"[VALID XML SVG] {fname:30s} {len(svg.encode('utf-8')):>7,} bytes")

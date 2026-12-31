@@ -1,19 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="284" height="68" viewBox="0 0 284 68" role="img" aria-label="X / Twitter">
   <defs>
+    <linearGradient id="bShim2" x1="-60%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#39D353" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#39D353" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#39D353" stop-opacity="0"/>
+      <animate attributeName="x1" values="-60%;150%" dur="5.2s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;210%" dur="5.2s" repeatCount="indefinite"/>
+    </linearGradient>
+    <clipPath id="bc2"><rect width="284" height="68" rx="12"/></clipPath>
     <style>
       .lbl { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 16px; font-weight: 700; fill: #F8FAFC; }
       .sub { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; fill: #94A3B8; }
-      @keyframes p { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-      .sq { animation: p 2.6s ease-in-out infinite; }
+      @keyframes cyc { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+      @keyframes nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -2px); } }
+      @keyframes btnOrbit { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+      .s1 { animation: cyc 2.0s ease-in-out 0.0s infinite; }
+      .s2 { animation: cyc 2.0s ease-in-out 0.5s infinite; }
+      .s3 { animation: cyc 2.0s ease-in-out 1.0s infinite; }
+      .s4 { animation: cyc 2.0s ease-in-out 1.5s infinite; }
+      .arr { animation: nudge 2.2s ease-in-out infinite; }
+      .borb { stroke-dasharray: 0.20 0.80; animation: btnOrbit 5.8s linear infinite; }
     </style>
   </defs>
-  <rect width="284" height="68" rx="12" fill="#0D1117"/>
+  <g clip-path="url(#bc2)">
+    <rect width="284" height="68" fill="#0D1117"/>
+    <rect width="284" height="68" fill="url(#bShim2)"/>
+  </g>
   <rect x="0.75" y="0.75" width="282.5" height="66.5" rx="11.5" fill="none" stroke="#1C222D" stroke-width="1.2"/>
-  <rect x="18" y="18" width="12" height="12" rx="2.5" fill="#39D353" class="sq"/>
-  <rect x="33" y="18" width="12" height="12" rx="2.5" fill="#39D353" fill-opacity="0.35"/>
-  <rect x="18" y="33" width="12" height="12" rx="2.5" fill="#39D353" fill-opacity="0.35"/>
-  <rect x="33" y="33" width="12" height="12" rx="2.5" fill="#39D353"/>
+  <rect pathLength="1" x="0.75" y="0.75" width="282.5" height="66.5" rx="11.5" fill="none" stroke="#39D353" stroke-width="1.7" stroke-opacity="0.78" class="borb"/>
+  <rect x="18" y="18" width="12" height="12" rx="2.5" fill="#39D353" class="s1"/>
+  <rect x="33" y="18" width="12" height="12" rx="2.5" fill="#39D353" class="s2"/>
+  <rect x="33" y="33" width="12" height="12" rx="2.5" fill="#39D353" class="s3"/>
+  <rect x="18" y="33" width="12" height="12" rx="2.5" fill="#39D353" class="s4"/>
   <text x="60" y="32" class="lbl">X / Twitter</text>
   <text x="60" y="50" class="sub">@mohammedjabir__</text>
-  <text x="256" y="40" text-anchor="end" font-family="monospace" font-size="18" fill="#39D353">↗</text>
+  <g class="arr"><text x="256" y="40" text-anchor="end" font-family="monospace" font-size="18" fill="#39D353">↗</text></g>
 </svg>

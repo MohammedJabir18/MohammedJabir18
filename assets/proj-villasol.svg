@@ -1,29 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="584" height="182" viewBox="0 0 584 182" role="img" aria-label="villa-sol-3d">
   <defs>
+    <linearGradient id="cShim5" x1="-60%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+      <animate attributeName="x1" values="-60%;150%" dur="8.5s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;210%" dur="8.5s" repeatCount="indefinite"/>
+    </linearGradient>
+    <clipPath id="cc5"><rect width="584" height="182" rx="12"/></clipPath>
     <style>
       .title { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 17px; font-weight: 700; fill: #F8FAFC; }
       .sub { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; fill: #64748B; }
       .desc { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 12.8px; fill: #CBD5E1; }
       .tag { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 10.5px; fill: #94A3B8; }
       .arrow { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 16px; fill: #38BDF8; }
-      @keyframes liveDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-      .ld { animation: liveDot 2.4s ease-in-out infinite; }
+      @keyframes liveDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+      @keyframes nudge { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(3px, -3px); } }
+      @keyframes edgeOrbit { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+      .ld { animation: liveDot 2.2s ease-in-out infinite; }
+      .arr { animation: nudge 2.4s ease-in-out infinite; }
+      .orbit { stroke-dasharray: 0.16 0.84; animation: edgeOrbit 9.7s linear infinite; }
     </style>
   </defs>
-  <rect width="584" height="182" rx="12" fill="#0D1117"/>
+  <g clip-path="url(#cc5)">
+    <rect width="584" height="182" fill="#0D1117"/>
+    <rect width="584" height="182" fill="url(#cShim5)"/>
+  </g>
   <rect x="0.75" y="0.75" width="582.5" height="180.5" rx="11.5" fill="none" stroke="#1C222D" stroke-width="1.2"/>
-  <rect x="24" y="1" width="110" height="2.5" rx="1" fill="#38BDF8"/>
+  <rect pathLength="1" x="0.75" y="0.75" width="582.5" height="180.5" rx="11.5" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.82" class="orbit"/>
+  <rect x="24" y="1" width="120" height="2.5" rx="1" fill="#38BDF8"/>
 
-  <!-- Square Icon + Title + Live Badge -->
   <rect x="24" y="24" width="12" height="12" rx="2.5" fill="#38BDF8" class="ld"/>
   <text x="46" y="35" class="title">villa-sol-3d</text>
   <rect x="466" y="19" width="94" height="22" rx="11" fill="#121822" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1"/>
-  <text x="513" y="34" text-anchor="middle" class="sub" fill="#38BDF8">LIVE 3D DEMO</text>
+  <text x="513" y="34" text-anchor="middle" class="sub" style="fill:#38BDF8">LIVE 3D DEMO</text>
 
   <text x="24" y="58" class="sub">MohammedJabir18/villa-sol-3d</text>
   <text x="24" y="90" class="desc">Interactive WebGL2 + Blender MCP R&amp;D lab experiment optimizing</text>
   <text x="24" y="110" class="desc">an architectural 3D villa scene (11 -&gt; 60 FPS) on Cloudflare Pages.</text>
 
   <rect x="24" y="138" width="97" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="72.6" y="153" text-anchor="middle" class="tag">blender-mcp</text><rect x="129.2" y="138" width="61" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="159.8" y="153" text-anchor="middle" class="tag">webgl2</text><rect x="198.39999999999998" y="138" width="68" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="232.6" y="153" text-anchor="middle" class="tag">r&amp;d-lab</text><rect x="274.79999999999995" y="138" width="61" height="22" rx="4" fill="#131924" stroke="#222B3B" stroke-width="1"/><text x="305.4" y="153" text-anchor="middle" class="tag">60-fps</text>
-  <text x="554" y="154" text-anchor="end" class="arrow">↗</text>
+  <g class="arr"><text x="554" y="154" text-anchor="end" class="arrow">↗</text></g>
 </svg>

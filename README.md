@@ -7,9 +7,9 @@
 
 <br />
 
-<!-- 02. Pixel-Square Contribution Identity Banner (40% Red / 40% Green / 20% Cyan) -->
+<!-- 02. 48x48 HD LED Pixel-Matrix Portrait Identity Banner (40% Red / 40% Green / 20% Cyan) -->
 <div align="center">
-  <img src="assets/pixel-identity-hero.svg" alt="Mohammed Jabir — Pixel Contribution Identity Banner" width="100%" />
+  <img src="assets/pixel-identity-hero.svg" alt="Mohammed Jabir — 48x48 HD LED Pixel Portrait Identity Banner" width="100%" />
 </div>
 
 <br />
@@ -28,11 +28,11 @@
 
 <br />
 
-<!-- 05. Activity Panel (20% Electric Cyan Spline + Peak Halo + 53-Week Heatmap) -->
+<!-- 05. Activity Panel (20% Electric Cyan Spline + SMIL Telemetry Orb + Radar Sweep — No Duplicate Heatmap) -->
 ### Activity
 
 <div align="center">
-  <img src="assets/activity-cyan-panel.svg" alt="Mohammed Jabir — 90-Day Contribution Activity & 53-Week Heatmap" width="100%" />
+  <img src="assets/activity-cyan-panel.svg" alt="Mohammed Jabir — 90-Day Cyan Contribution Activity Telemetry" width="100%" />
 </div>
 
 <br />
