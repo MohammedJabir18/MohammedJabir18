@@ -50,7 +50,7 @@
     <g class="live-layer">
       <circle cx="42.0" cy="40.0" r="19.0" fill="url(#gmPool_pj3)" stroke="url(#gmRim_pj3)" stroke-width="1.1"/><path d="M 38 35 L 38 39 M 46 35 L 46 39 M 36 39 L 48 39 L 48 42 A 6 6 0 0 1 36 42 Z M 42 48 L 42 45" fill="none" stroke="#22C55E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
       <text x="74" y="38" class="title">tabby-mcp-server</text>
-      <text x="74" y="55" class="sub">MohammedJabir18/tabby-mcp-server · 5577328 · Dec 30 · TypeScript</text>
+      <text x="74" y="55" class="sub">MohammedJabir18/tabby-mcp-server · f2e58c0 · Jan 1 · TypeScript</text>
       <rect x="466" y="24" width="94" height="24" rx="12" fill="#22C55E" fill-opacity="0.12"/>
       <text x="513" y="39.5" text-anchor="middle" class="pill">UAE FINTECH</text>
       <text x="24" y="92" class="desc">Open-source zero-dependency MCP server for UAE/GCC Tabby BNPL</text>
